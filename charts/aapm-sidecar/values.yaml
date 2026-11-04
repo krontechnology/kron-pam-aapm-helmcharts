@@ -8,13 +8,13 @@ image:
   repository: krontechnology/aapm-sidecar-injector
   pullPolicy: IfNotPresent
   # Overrides the image tag whose default is the chart appVersion.
-  tag: "1.2.1"
+  tag: "1.2.2"
 
 sidecarImage:
   repository: krontechnology/aapm-client
   pullPolicy: IfNotPresent
   # Overrides the image tag whose default is the chart appVersion.
-  tag: "1.2.3"
+  tag: "1.2.4"
   name: "aapm-client"
 
 imagePullSecrets: []

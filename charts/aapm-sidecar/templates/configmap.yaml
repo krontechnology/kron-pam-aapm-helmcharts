@@ -44,6 +44,3 @@ data:
        - name: aapm-client-config
          secret:
            secretName: aapm-client-secret
-           items:
-           - key: application-aapm-client.yml
-             path: application-aapm-client.yml

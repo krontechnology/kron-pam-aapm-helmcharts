@@ -90,7 +90,7 @@ spec:
             {{- toYaml .Values.resources | nindent 12 }}
           volumeMounts:
             - name: machine-id
-              mountPath: /etc/kron-agent/machine-id
+              mountPath: /etc/machine-id
               subPath: machine-id
               readOnly: true
             {{- with .Values.extraVolumeMounts }}
