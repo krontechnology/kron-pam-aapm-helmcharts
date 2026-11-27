@@ -116,8 +116,16 @@ testReader:
 Watch it live and trigger a rotation in PAM to see `state=changed`:
 
 ```bash
-kubectl logs -n test-app deploy/aapm-test-reader -f
+kubectl logs -n test-app deploy/aapm-test-reader -c app -f
 ```
+
+> **First-install race.** The sidecar injector registers its `MutatingWebhookConfiguration` at runtime (not from the Helm chart), so on the very first `helm install` the `aapm-test-reader` pod may be created before the webhook is registered — it then runs as `1/1` with no sidecar, and the log keeps printing `FAIL ... not found yet`. Force a recreation once:
+>
+> ```bash
+> kubectl delete pod -n test-app -l app=aapm-test-reader
+> ```
+>
+> The ReplicaSet brings up a new pod; this time the webhook is already registered and the sidecar is injected (`2/2 Running`, log shows `state=first-read` within a few seconds). Subsequent `helm upgrade`s don't hit this race because the MWC persists.
 
 ## 7) Manual sidecar injection test
 
