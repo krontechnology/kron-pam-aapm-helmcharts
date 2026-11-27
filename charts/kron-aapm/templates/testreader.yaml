@@ -1,0 +1,111 @@
+{{- /*
+Optional canary reader pod. Proves that:
+  - the target namespace has the sidecar-injection label applied,
+  - the mutating webhook injected aapm-client into the pod,
+  - aapm-client fetched the account from PAM and wrote /keystore/<label>.env,
+  - password rotation is observed without a pod restart (state=changed).
+
+Never logs the password itself — only an 8-char hash fingerprint is kept in memory.
+*/ -}}
+{{- if .Values.testReader.enabled }}
+{{- $ns := required "testReader.namespace is required when testReader.enabled is true" .Values.testReader.namespace -}}
+{{- $label := required "testReader.userLabel is required when testReader.enabled is true" .Values.testReader.userLabel -}}
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: aapm-test-reader-code
+  namespace: {{ $ns }}
+data:
+  app.py: |
+    """aapm-client's /keystore/<label>.env file is read periodically. Password is never logged."""
+    import os, re, time, json, hashlib, datetime
+
+
+    LABEL = os.environ.get("USER_LABEL", "test-user")
+    PATH = os.environ.get("KEYSTORE_FILE", f"/keystore/{LABEL}.env")
+    INTERVAL = int(os.environ.get("INTERVAL_SECONDS", "60"))
+
+
+    def log(msg):
+        print(f"{datetime.datetime.now(datetime.timezone.utc).isoformat(timespec='seconds')} {msg}", flush=True)
+
+
+    def read_password():
+        raw = open(PATH, encoding="utf-8").read().strip()
+        value = raw.split("=", 1)[1] if re.match(r"^(export\s+)?[\w.-]+=", raw) else raw
+        try:
+            doc = json.loads(value)
+            return doc["secret"]["password"], doc.get("properties", {}).get("validationStatus")
+        except (ValueError, KeyError, TypeError):
+            return value.strip().strip("'\""), None
+
+
+    last_hash = None
+    while True:
+        try:
+            if not os.path.exists(PATH):
+                log(f"FAIL {PATH} not found yet")
+            else:
+                pwd, validation = read_password()
+                h = hashlib.sha256(pwd.encode()).hexdigest()[:8]
+                changed = "changed" if last_hash and h != last_hash else ("first-read" if not last_hash else "same")
+                last_hash = h
+                age = int(time.time() - os.path.getmtime(PATH))
+                log(f"OK file={PATH} validation={validation} file-age={age}s state={changed}")
+        except Exception as e:  # noqa: BLE001
+            log(f"FAIL {type(e).__name__}: {e}")
+        time.sleep(INTERVAL if os.path.exists(PATH) else 10)
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: aapm-test-reader
+  namespace: {{ $ns }}
+  labels:
+    app: aapm-test-reader
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: aapm-test-reader
+  template:
+    metadata:
+      labels:
+        app: aapm-test-reader
+      annotations:
+        aapm-sidecar-injector.kron.com/inject: "true"
+    spec:
+      {{- with .Values.testReader.imagePullSecrets }}
+      imagePullSecrets:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      securityContext:
+        runAsNonRoot: true
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: app
+          image: "{{ .Values.testReader.image.repository }}:{{ .Values.testReader.image.tag }}"
+          imagePullPolicy: {{ .Values.testReader.image.pullPolicy }}
+          command: ["python", "-u", "/app/app.py"]
+          env:
+            - name: USER_LABEL
+              value: {{ $label | quote }}
+            - name: INTERVAL_SECONDS
+              value: {{ .Values.testReader.intervalSeconds | quote }}
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: ["ALL"]
+          volumeMounts:
+            - name: code
+              mountPath: /app
+              readOnly: true
+          resources:
+            {{- toYaml .Values.testReader.resources | nindent 12 }}
+      volumes:
+        - name: code
+          configMap:
+            name: aapm-test-reader-code
+{{- end }}

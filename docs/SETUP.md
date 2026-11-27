@@ -101,7 +101,25 @@ kubectl get secret aapm-client-secret -n test-app
 kubectl get namespace test-app --show-labels
 ```
 
-## 6) Sidecar injection test
+## 6) Optional canary reader (`testReader`)
+
+Setting `testReader.enabled: true` in `values.yaml` makes the umbrella chart deploy a small Python pod that proves the sidecar is working end-to-end. It reads `/keystore/<userLabel>.env` every `intervalSeconds` and logs one of three states — `first-read`, `same`, `changed`. The password itself is never logged.
+
+```yaml
+testReader:
+  enabled: true
+  namespace: test-app          # must match a clientAccounts.targets[].namespace
+  userLabel: source-test       # must match that target's secrets[].userLabel
+  intervalSeconds: 60
+```
+
+Watch it live and trigger a rotation in PAM to see `state=changed`:
+
+```bash
+kubectl logs -n test-app deploy/aapm-test-reader -f
+```
+
+## 7) Manual sidecar injection test
 
 ```bash
 # Create a test pod in the target namespace
@@ -119,7 +137,7 @@ Expected:
 - `/keystore/source-test.env` → `source_test=<password pulled from the vault>`
 - `/keystore/config` → `export source_test=<password>`
 
-## 7) Upgrade / Uninstall
+## 8) Upgrade / Uninstall
 
 ```bash
 # After editing values.yaml

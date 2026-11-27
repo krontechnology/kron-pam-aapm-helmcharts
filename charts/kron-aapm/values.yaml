@@ -116,6 +116,22 @@ aapmServiceSecrets:
   # user1-secret: "actual-account-name"
   # user1-token:  "actual-pam-token"
 
+# Optional "canary" reader pod that proves the sidecar is working:
+# it reads /keystore/<userLabel>.env every intervalSeconds, logs
+# first-read / same / changed state, and NEVER logs the password itself.
+# Useful for acceptance tests and for watching password rotation.
+testReader:
+  enabled: false
+  namespace: ""           # must match one of clientAccounts.targets[].namespace
+  userLabel: ""           # must match one of that target's secrets[].userLabel
+  intervalSeconds: 60
+  image:
+    repository: "python"
+    tag: "3.12-alpine"
+    pullPolicy: IfNotPresent
+  imagePullSecrets: []
+  resources: {}
+
 # Per-target-namespace aapm-client-secret resources.
 # For each entry in `targets`, this chart creates a Secret named
 # "aapm-client-secret" in that namespace holding application-aapm-client.yml
