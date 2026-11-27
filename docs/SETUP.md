@@ -1,0 +1,146 @@
+# Kron AAPM — Single-Step Install (Umbrella Chart)
+
+Install the agent, the sidecar injector, and per-namespace account secrets with a single `helm install`.
+
+## Prerequisites
+
+- Helm 3.8+
+- A reachable Kubernetes cluster (minikube, k3d, or a real one)
+- Access to a PAM Vault (install token + address)
+
+## 1) Clean up any previous install
+
+Remove the umbrella release and any leftover resources:
+
+```bash
+# Delete the test pod first so the sidecar injector's webhook does not
+# block namespace cleanup
+kubectl delete pod test-pod -n test-app --ignore-not-found
+
+# Remove the Helm release
+helm uninstall kron-aapm -n kron-pam-aapm
+
+# Namespaces created by the release (both the umbrella ns and target ns)
+kubectl delete namespace kron-pam-aapm test-app --ignore-not-found
+
+# Older split releases (if they exist)
+helm uninstall kron-aapm-agent -n ns-agent 2>/dev/null
+helm uninstall kron-aapm-sidecar -n ns-sidecar 2>/dev/null
+kubectl delete namespace ns-agent ns-sidecar --ignore-not-found
+
+# Safety net for any leftover webhook (uninstall normally removes it)
+kubectl delete mutatingwebhookconfiguration aapm-sidecar-injector-config --ignore-not-found
+
+# Verify — none of the three greps should return anything
+helm list -A | grep -i aapm
+kubectl get pods -A | grep -i aapm
+kubectl get mutatingwebhookconfiguration | grep -i aapm
+```
+
+## 2) Prepare `values.yaml`
+
+Sample file: `./values.yaml` (in this directory).
+
+Fields to fill in:
+
+| Field | Description |
+|---|---|
+| `kron-aapm-agent.secrets.installToken` | PAM install token |
+| `kron-aapm-agent.secrets.address` | PAM vault host (must be reachable from inside pods) |
+| `kron-aapm-agent.config.singleconnect.agentName` | Agent name |
+| `kron-aapm-sidecar.aapmConnection.agentService` | Agent Service DNS |
+| `kron-aapm-sidecar.aapmConnection.directAccessUrl` | PAM direct access URL |
+| `clientAccounts.targets[].namespace` | Target namespace where the sidecar will be injected |
+| `clientAccounts.targets[].secrets[]` | Account definitions (`userLabel`, `secret`, `token`, `accPath`) |
+
+**Reaching the host from inside minikube:** use `host.minikube.internal`, not `localhost` (which is the pod itself).
+
+## 3) Fetch subcharts
+
+```bash
+helm dependency update .
+```
+
+Downloads `kron-aapm-agent` and `kron-aapm-sidecar` from the remote Helm repo into `charts/`.
+
+## 4) Install
+
+```bash
+helm install kron-aapm . \
+  --namespace kron-pam-aapm \
+  --create-namespace \
+  -f ./values.yaml
+```
+
+This single command:
+- Creates the `kron-pam-aapm` namespace
+- Installs `kron-aapm-agent` (Deployment, Service, Secret)
+- Installs `kron-aapm-sidecar-injector` (Deployment, Service, ClusterRole/Binding, MutatingWebhookConfiguration)
+- Creates the `test-app` namespace with the `aapm-injection: enabled` label (what the webhook's `namespaceSelector` matches)
+- Creates `aapm-client-secret` inside the `test-app` namespace
+
+## 5) Verify
+
+```bash
+# Release and pods
+helm list -A
+kubectl get pods -A | grep -E "aapm|test-app|NAMESPACE"
+
+# Expected pods:
+# kron-pam-aapm   kron-aapm-kron-aapm-agent-*      Running
+# kron-pam-aapm   kron-aapm-kron-aapm-sidecar-*    Running
+
+# Secret and namespace label
+kubectl get secret aapm-client-secret -n test-app
+kubectl get namespace test-app --show-labels
+```
+
+## 6) Sidecar injection test
+
+```bash
+# Create a test pod in the target namespace
+kubectl run test-pod --image=nginx -n test-app
+
+# Expect two containers: test-pod and aapm-client
+kubectl get pod test-pod -n test-app -o jsonpath='{.spec.containers[*].name}'
+
+# aapm-client pulls the account from the vault and writes it under /keystore
+kubectl exec test-pod -c aapm-client -n test-app -- ls /keystore
+kubectl exec test-pod -c aapm-client -n test-app -- cat /keystore/source-test.env
+```
+
+Expected:
+- `/keystore/source-test.env` → `source_test=<password pulled from the vault>`
+- `/keystore/config` → `export source_test=<password>`
+
+## 7) Upgrade / Uninstall
+
+```bash
+# After editing values.yaml
+helm upgrade kron-aapm . \
+  -n kron-pam-aapm \
+  -f ./values.yaml
+
+# Remove everything
+helm uninstall kron-aapm -n kron-pam-aapm
+kubectl delete namespace kron-pam-aapm test-app
+```
+
+## Troubleshooting
+
+**Agent pod stuck in `CrashLoopBackOff`** → cannot reach the PAM Vault
+- `kubectl logs -n kron-pam-aapm deploy/kron-aapm-kron-aapm-agent`
+- Is the PAM host reachable from inside a pod? (use `host.minikube.internal` on minikube)
+- Is PAM bound to `0.0.0.0`, not only `127.0.0.1`?
+- For self-signed certificates, set `kron-aapm-agent.config.singleconnect.sslIgnored: true` and `hostnameIgnored: true`
+
+**No `aapm-client` container in the test pod** → injection did not run
+- `kubectl get namespace test-app --show-labels` — is `aapm-injection=enabled` there?
+- Check what label the webhook expects: `kubectl get mutatingwebhookconfiguration aapm-sidecar-injector-config -o yaml | grep -A2 namespaceSelector`
+- `kubectl get mutatingwebhookconfiguration | grep aapm` — is the webhook registered?
+- Injector logs: `kubectl logs -n kron-pam-aapm deploy/kron-aapm-kron-aapm-sidecar`
+
+**`/keystore` is empty** → the sidecar could not fetch accounts from PAM
+- `kubectl logs test-pod -c aapm-client -n test-app`
+- Is the secret content correct? `kubectl get secret aapm-client-secret -n test-app -o jsonpath='{.data.application-aapm-client\.yml}' | base64 -d`
+- Does `aapmConnection.agentService` DNS resolve from inside the pod?
