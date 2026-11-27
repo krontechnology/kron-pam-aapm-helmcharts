@@ -118,3 +118,12 @@ extraVolumeMounts: []
 # - name: aapm-agent-certs
 #   mountPath: /etc/kron-agent/certs
 #   readOnly: true
+
+# Extra env vars appended to the agent container. Useful for pinning HOST_IP
+# via the downward API so the agent reports a stable address to PAM instead of
+# picking a different interface on every ping.
+extraEnv: []
+# - name: HOST_IP
+#   valueFrom:
+#     fieldRef:
+#       fieldPath: status.podIP

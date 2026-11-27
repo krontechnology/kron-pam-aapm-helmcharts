@@ -60,18 +60,19 @@ Fields to fill in:
 
 **Reaching the host from inside minikube:** use `host.minikube.internal`, not `localhost` (which is the pod itself).
 
-## 3) Fetch subcharts
+## 3) Add the chart repository
 
 ```bash
-helm dependency update .
+helm repo add kron-pam https://krontechnology.github.io/kron-pam-aapm-helmcharts/
+helm repo update kron-pam
 ```
 
-Downloads `kron-aapm-agent` and `kron-aapm-sidecar` from the remote Helm repo into `charts/`.
+The umbrella chart `kron-pam/kron-aapm` ships its subcharts (`kron-aapm-agent`, `kron-aapm-sidecar`, `aapm-service`) bundled inside its tarball, so no separate `helm dependency update` is needed.
 
 ## 4) Install
 
 ```bash
-helm install kron-aapm . \
+helm install kron-aapm kron-pam/kron-aapm --version 1.2.1 \
   --namespace kron-pam-aapm \
   --create-namespace \
   -f ./values.yaml
@@ -149,7 +150,7 @@ Expected:
 
 ```bash
 # After editing values.yaml
-helm upgrade kron-aapm . \
+helm upgrade kron-aapm kron-pam/kron-aapm --version 1.2.1 \
   -n kron-pam-aapm \
   -f ./values.yaml
 

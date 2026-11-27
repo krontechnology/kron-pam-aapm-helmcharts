@@ -86,6 +86,9 @@ spec:
               value: {{ .Values.config.app.grpc.security.dist.certChain | quote }}
             - name: APP_GRPC_SECURITY_DIST_PRIVATE_KEY
               value: {{ .Values.config.app.grpc.security.dist.privateKey | quote }}
+            {{- with .Values.extraEnv }}
+            {{- toYaml . | nindent 12 }}
+            {{- end }}
           resources:
             {{- toYaml .Values.resources | nindent 12 }}
           volumeMounts:
