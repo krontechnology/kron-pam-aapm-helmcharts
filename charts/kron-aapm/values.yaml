@@ -1,0 +1,58 @@
+# Single values file for installing Kron AAPM Agent + Sidecar together.
+# Each top-level key below corresponds to a subchart. Any value under a
+# subchart key is forwarded to that subchart as its own values.
+#
+# Only the most commonly tuned fields are shown here. Full option sets:
+#   - kron-aapm-agent:   charts/aapm-agent/values.yaml
+#   - kron-aapm-sidecar: charts/aapm-sidecar/values.yaml
+
+kron-aapm-agent:
+  enabled: true
+
+  image:
+    repository: krontechnology/aapm-agent
+    tag: "1.8.5"
+
+  # PAM Vault connection
+  secrets:
+    installToken: "<your-install-token>"
+    address: "<your-pam-address>"
+    failoverAddress: ""
+    keystorePassword: ""
+
+  config:
+    singleconnect:
+      agentName: "default-agent"
+      sslIgnored: false
+      hostnameIgnored: false
+
+  service:
+    type: NodePort
+    port: 8080
+
+kron-aapm-sidecar:
+  enabled: true
+
+  image:
+    repository: krontechnology/aapm-sidecar-injector
+    tag: "1.2.2"
+
+  sidecarImage:
+    repository: krontechnology/aapm-client
+    tag: "1.2.4"
+    name: "aapm-client"
+
+  # How the sidecar reaches the agent deployed above.
+  # agentService must resolve to the agent Service inside the cluster:
+  #   <release-name>-kron-aapm-agent.<namespace>.svc.cluster.local
+  aapmConnection:
+    agentService: "kron-aapm-kron-aapm-agent.kron-pam-aapm.svc.cluster.local"
+    agentPort: 8080
+    directAccessUrl: ""
+    disableSecureChannel: false
+    ignoreCertificate: false
+    disableInterceptorSecureRequest: false
+    ignoreInterceptorCertificate: false
+
+  aapmClient:
+    pollIntervalMs: 30000
