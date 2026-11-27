@@ -91,10 +91,12 @@ aapm-service:
       secretKey: "api-key"
     allowedAccounts: []
 
-  # Users served by aapm-service. secretKey/tokenKey must match a key
-  # in the aapm-client-credentials Secret (populated by aapmServiceSecrets below).
+  # OPTIONAL: aapm-service can also run a built-in aapm-client that pre-fetches
+  # accounts into its own /keystore at startup. Leave disabled for the common
+  # "REST vault proxy only" use case — external clients then hit /vault with
+  # the X-Vault-Api-Key header instead.
   client:
-    enabled: true
+    enabled: false
     keystoreDir: "/keystore"
     users: []
     # - label: "USER1"
@@ -103,15 +105,16 @@ aapm-service:
     #   secretKey: "user1-secret"
     #   tokenKey: "user1-token"
 
-# Umbrella-managed Secrets that aapm-service expects to find pre-existing.
-# Keys under clientCredentials become keys of aapm-client-credentials Secret
-# and must line up with aapm-service.client.users[].secretKey / tokenKey.
+# Umbrella-managed Secrets consumed by aapm-service.
+#   - aapm-vault-secret is always needed (VAULT_API_KEY env is unconditional).
+#   - aapm-client-credentials is only created if clientCredentials below has
+#     entries; keys must match aapm-service.client.users[].secretKey / tokenKey.
 aapmServiceSecrets:
   create: true
+  vaultApiKey: "<your-vault-api-key>"
   clientCredentials: {}
   # user1-secret: "actual-account-name"
   # user1-token:  "actual-pam-token"
-  vaultApiKey: "<your-vault-api-key>"
 
 # Per-target-namespace aapm-client-secret resources.
 # For each entry in `targets`, this chart creates a Secret named
