@@ -57,6 +57,62 @@ kron-aapm-sidecar:
   aapmClient:
     pollIntervalMs: 30000
 
+aapm-service:
+  enabled: false   # flip to true to install the service alongside agent/sidecar
+
+  image:
+    repository: krontechnology/aapm-service
+    tag: "1.2.3"
+
+  # How aapm-service reaches the agent.
+  # Default DNS assumes release=kron-aapm, namespace=kron-pam-aapm.
+  agent:
+    service: "kron-aapm-kron-aapm-agent.kron-pam-aapm.svc.cluster.local"
+    port: "8080"
+    disableSecureChannel: false
+    ignoreCertificate: false
+
+  interceptor:
+    disableSecureRequest: false
+    ignoreCertificate: false
+
+  pam:
+    url: "<your-pam-url>"
+
+  tls:
+    enabled: false
+
+  # Secret names referenced by the chart — umbrella creates them below.
+  clientCredentials:
+    secretName: "aapm-client-credentials"
+  vault:
+    apiKey:
+      secretName: "aapm-vault-secret"
+      secretKey: "api-key"
+    allowedAccounts: []
+
+  # Users served by aapm-service. secretKey/tokenKey must match a key
+  # in the aapm-client-credentials Secret (populated by aapmServiceSecrets below).
+  client:
+    enabled: true
+    keystoreDir: "/keystore"
+    users: []
+    # - label: "USER1"
+    #   type: "VAULT"
+    #   accPath: "/"
+    #   secretKey: "user1-secret"
+    #   tokenKey: "user1-token"
+
+# Umbrella-managed Secrets that aapm-service expects to find pre-existing.
+# Keys under clientCredentials become keys of aapm-client-credentials Secret
+# and must line up with aapm-service.client.users[].secretKey / tokenKey.
+aapmServiceSecrets:
+  create: true
+  clientCredentials: {}
+  # user1-secret: "actual-account-name"
+  # user1-token:  "actual-pam-token"
+  vaultApiKey: "<your-vault-api-key>"
+
 # Per-target-namespace aapm-client-secret resources.
 # For each entry in `targets`, this chart creates a Secret named
 # "aapm-client-secret" in that namespace holding application-aapm-client.yml

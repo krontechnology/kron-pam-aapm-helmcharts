@@ -5,5 +5,8 @@ dependencies:
 - name: kron-aapm-sidecar
   repository: https://krontechnology.github.io/kron-pam-aapm-helmcharts/
   version: 1.2.8
-digest: sha256:d49218017b52a23c2ce2b617374c6fe16077809f3422201b0f367335e9aabd24
-generated: "2026-11-27T10:52:49.654788+03:00"
+- name: aapm-service
+  repository: https://krontechnology.github.io/kron-pam-aapm-helmcharts/
+  version: 1.2.9
+digest: sha256:b3da8f0f397ffd3970336a5edefebab613a5a94d3c6722df4aa18ad837407438
+generated: "2026-11-27T11:22:45.127338+03:00"

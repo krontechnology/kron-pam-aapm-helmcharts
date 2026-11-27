@@ -1,6 +1,6 @@
 # Kron AAPM — Single-Step Install (Umbrella Chart)
 
-Install the agent, the sidecar injector, and per-namespace account secrets with a single `helm install`.
+Install the agent, the sidecar injector, the aapm-service (optional), and per-namespace account secrets with a single `helm install`.
 
 ## Prerequisites
 
@@ -52,6 +52,11 @@ Fields to fill in:
 | `kron-aapm-sidecar.aapmConnection.directAccessUrl` | PAM direct access URL |
 | `clientAccounts.targets[].namespace` | Target namespace where the sidecar will be injected |
 | `clientAccounts.targets[].secrets[]` | Account definitions (`userLabel`, `secret`, `token`, `accPath`) |
+| `aapm-service.enabled` | Set `true` to also install the aapm-service alongside agent/sidecar |
+| `aapm-service.pam.url` | Direct access URL to PAM |
+| `aapm-service.client.users[]` | Users served by aapm-service; `secretKey` / `tokenKey` must match keys in `aapmServiceSecrets.clientCredentials` |
+| `aapmServiceSecrets.clientCredentials` | Key-value map written into the `aapm-client-credentials` Secret |
+| `aapmServiceSecrets.vaultApiKey` | Value written into the `aapm-vault-secret` Secret under `api-key` |
 
 **Reaching the host from inside minikube:** use `host.minikube.internal`, not `localhost` (which is the pod itself).
 
@@ -76,6 +81,7 @@ This single command:
 - Creates the `kron-pam-aapm` namespace
 - Installs `kron-aapm-agent` (Deployment, Service, Secret)
 - Installs `kron-aapm-sidecar-injector` (Deployment, Service, ClusterRole/Binding, MutatingWebhookConfiguration)
+- If `aapm-service.enabled: true`: installs `aapm-service` (Deployment, Service, ServiceAccount) and creates `aapm-client-credentials` + `aapm-vault-secret` Secrets
 - Creates the `test-app` namespace with the `aapm-injection: enabled` label (what the webhook's `namespaceSelector` matches)
 - Creates `aapm-client-secret` inside the `test-app` namespace
 
