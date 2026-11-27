@@ -56,3 +56,22 @@ kron-aapm-sidecar:
 
   aapmClient:
     pollIntervalMs: 30000
+
+# Per-target-namespace aapm-client-secret resources.
+# For each entry in `targets`, this chart creates a Secret named
+# "aapm-client-secret" in that namespace holding application-aapm-client.yml
+# with the listed account definitions. This removes the manual
+# `kubectl create secret ...` step from the install.
+#
+# Set createNamespaces: true to also create the target Namespaces here
+# (with the sidecar injection label already applied).
+clientAccounts:
+  pollIntervalMs: 30000
+  createNamespaces: false
+  targets: []
+  # - namespace: my-app-ns
+  #   secrets:
+  #     - userLabel: "db-admin"
+  #       secret: "db-admin-account"
+  #       token: "xxx"
+  #       accPath: "/"

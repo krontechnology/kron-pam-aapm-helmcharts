@@ -46,6 +46,25 @@ kron-aapm-sidecar:
 
 The full set of options is in each subchart's own `values.yaml`. The umbrella `values.yaml` only surfaces the fields that are commonly tuned at install time (PAM address, install token, agent service DNS, images). Any field from a subchart's defaults can be overridden by adding it under the matching top-level key.
 
+## Account definitions (per-namespace `aapm-client-secret`)
+
+To keep the whole install in a single step, this chart can also create the per-namespace `aapm-client-secret` that the injected sidecar reads its account definitions from. Normally this secret is `kubectl create`'d by hand in each app namespace; here it's declared in `values.yaml`:
+
+```yaml
+clientAccounts:
+  pollIntervalMs: 30000
+  createNamespaces: true   # also create target Namespaces with the injection label
+  targets:
+    - namespace: my-app-ns
+      secrets:
+        - userLabel: "db-admin"
+          secret: "db-admin-account"
+          token: "xxx"
+          accPath: "/"
+```
+
+For every entry under `targets`, a Secret named `aapm-client-secret` is created in that namespace with `application-aapm-client.yml` holding the listed accounts. If `createNamespaces: true`, the namespaces are also created (with the `aapm-injection: enabled` label) so the webhook's `namespaceSelector` matches and injection starts automatically.
+
 ## Enable / disable a side
 
 Both subcharts are enabled by default. To install just one of them with this chart:
