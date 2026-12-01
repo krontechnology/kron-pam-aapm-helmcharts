@@ -51,6 +51,21 @@ app.kubernetes.io/instance: {{ .Release.Name }}
 {{- end }}
 
 {{/*
+Cluster-unique deterministic hash. Seed: kube-system namespace UID + release
+name + release namespace. Same across upgrades (so credential cache derived
+from machineId stays decryptable), different across clusters (even when the
+release/namespace names collide). Falls back to just release+namespace if
+lookup returns nothing (helm template --dry-run without a cluster).
+*/}}
+{{- define "kron-aapm-agent.clusterHash" -}}
+{{- $uid := "" -}}
+{{- with (lookup "v1" "Namespace" "" "kube-system") -}}
+{{- $uid = .metadata.uid -}}
+{{- end -}}
+{{- printf "%s-%s-%s" .Release.Name .Release.Namespace $uid | sha256sum | trunc 12 -}}
+{{- end }}
+
+{{/*
 Create the name of the service account to use
 */}}
 {{- define "kron-aapm-agent.serviceAccountName" -}}

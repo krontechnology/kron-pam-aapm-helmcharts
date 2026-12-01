@@ -1,14 +1,14 @@
 apiVersion: apps/v1
-kind: Deployment
+kind: StatefulSet
 metadata:
   name: {{ include "kron-aapm-agent.fullname" . }}
   namespace: {{ .Release.Namespace }}
   labels:
     app: {{ include "kron-aapm-agent.fullname" . }}
 spec:
-  {{- if not .Values.autoscaling.enabled }}
+  serviceName: {{ include "kron-aapm-agent.fullname" . }}-headless
   replicas: {{ .Values.replicaCount }}
-  {{- end }}
+  podManagementPolicy: Parallel
   selector:
     matchLabels:
       app: {{ include "kron-aapm-agent.fullname" . }}
@@ -86,6 +86,15 @@ spec:
               value: {{ .Values.config.app.grpc.security.dist.certChain | quote }}
             - name: APP_GRPC_SECURITY_DIST_PRIVATE_KEY
               value: {{ .Values.config.app.grpc.security.dist.privateKey | quote }}
+            - name: POD_NAME
+              valueFrom:
+                fieldRef:
+                  fieldPath: metadata.name
+            # ADVERTISED_IP = PAM Device IP. Default includes a per-cluster
+            # hash so two installs with the SAME release/namespace/install-token
+            # land on distinct strings in PAM instead of overwriting each other.
+            - name: ADVERTISED_IP
+              value: {{ .Values.advertisedIp | default (printf "$(POD_NAME)-%s.%s-headless.%s.svc.cluster.local" (include "kron-aapm-agent.clusterHash" .) (include "kron-aapm-agent.fullname" .) .Release.Namespace) | quote }}
             {{- with .Values.extraEnv }}
             {{- toYaml . | nindent 12 }}
             {{- end }}
@@ -96,6 +105,10 @@ spec:
               mountPath: /etc/machine-id
               subPath: machine-id
               readOnly: true
+            {{- if .Values.persistence.enabled }}
+            - name: agent-creds
+              mountPath: {{ .Values.persistence.mountPath }}
+            {{- end }}
             {{- with .Values.extraVolumeMounts }}
             {{- toYaml . | nindent 12 }}
             {{- end }}
@@ -118,3 +131,17 @@ spec:
       tolerations:
         {{- toYaml . | nindent 8 }}
       {{- end }}
+  {{- if .Values.persistence.enabled }}
+  volumeClaimTemplates:
+    - metadata:
+        name: agent-creds
+      spec:
+        accessModes:
+          - {{ .Values.persistence.accessMode | default "ReadWriteOnce" }}
+        {{- if .Values.persistence.storageClass }}
+        storageClassName: {{ .Values.persistence.storageClass | quote }}
+        {{- end }}
+        resources:
+          requests:
+            storage: {{ .Values.persistence.size }}
+  {{- end }}

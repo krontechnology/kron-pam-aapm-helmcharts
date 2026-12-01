@@ -8,7 +8,7 @@ image:
   repository: krontechnology/aapm-agent
   pullPolicy: IfNotPresent
   # Overrides the image tag whose default is the chart appVersion.
-  tag: "1.8.5"
+  tag: "1.8.5-patch1"
 
 imagePullSecrets: []
 nameOverride: ""
@@ -50,7 +50,9 @@ config:
     authentication: false
   system:
     serviceMode: false
-  machineId: "agent-docker"
+  # Empty -> chart derives a stable per-cluster hash (kube-system UID +
+  # release + namespace). Override with any string to pin it explicitly.
+  machineId: ""
   app:
     ipAddress: "8.8.8.8"
     grpc:
@@ -109,6 +111,19 @@ tolerations: []
 
 affinity: {}
 
+# Agent credential storage.
+# Chart 1.4.0+ runs the agent as a StatefulSet and provisions a per-replica
+# PVC mounted at /etc/kron-agent. This is REQUIRED for the agent to retain
+# its registration credentials across pod restarts — without it, every
+# restart forces a re-register against PAM and may create a duplicate agent.
+persistence:
+  enabled: true
+  size: 100Mi
+  mountPath: /etc/kron-agent
+  accessMode: ReadWriteOnce
+  # Leave empty to use the cluster's default StorageClass.
+  storageClass: ""
+
 extraVolumes: []
 # - name: aapm-agent-certs
 #   secret:
@@ -116,14 +131,12 @@ extraVolumes: []
 
 extraVolumeMounts: []
 # - name: aapm-agent-certs
-#   mountPath: /etc/kron-agent/certs
+#   mountPath: /app/cert
 #   readOnly: true
 
-# Extra env vars appended to the agent container. Useful for pinning HOST_IP
-# via the downward API so the agent reports a stable address to PAM instead of
-# picking a different interface on every ping.
+# ADVERTISED_IP (shown as hostip in PAM). Empty -> chart generates per-pod
+# headless FQDN ($(POD_NAME).<fullname>-headless.<ns>.svc.cluster.local).
+# Set to override with an ingress/LB name, VPN IP, or cluster-specific label.
+advertisedIp: ""
+
 extraEnv: []
-# - name: HOST_IP
-#   valueFrom:
-#     fieldRef:
-#       fieldPath: status.podIP

@@ -1,3 +1,6 @@
 .idea
 .DS_Store*.p12
 .DS_Store
+
+# helm dep update output (subchart tarballs are built at package time)
+charts/*/charts/

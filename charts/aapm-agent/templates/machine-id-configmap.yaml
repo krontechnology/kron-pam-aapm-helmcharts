@@ -6,4 +6,8 @@ metadata:
   labels:
     {{- include "kron-aapm-agent.labels" . | nindent 4 }}
 data:
-  machine-id: {{ .Values.config.machineId }}
+  # machineId seeds a PBKDF2 key used to encrypt the agent's local credential
+  # cache (/etc/machine-id). Not visible to PAM. When unset, derive a stable
+  # per-cluster id so two installs in different clusters never share the
+  # cache key (even if release/namespace names match).
+  machine-id: {{ .Values.config.machineId | default (include "kron-aapm-agent.clusterHash" .) | quote }}
