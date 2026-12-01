@@ -75,6 +75,9 @@ spec:
         app: aapm-test-reader
       annotations:
         aapm-sidecar-injector.kron.com/inject: "true"
+        {{- with .Values.testReader.injectMode }}
+        aapm-sidecar-injector.kron.com/inject-mode: {{ . | quote }}
+        {{- end }}
     spec:
       {{- with .Values.testReader.imagePullSecrets }}
       imagePullSecrets:

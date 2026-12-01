@@ -11,7 +11,7 @@ kron-aapm-agent:
 
   image:
     repository: krontechnology/aapm-agent
-    tag: "1.8.5"
+    tag: "1.8.5-patch1"
 
   # PAM Vault connection
   secrets:
@@ -125,6 +125,9 @@ testReader:
   namespace: ""           # must match one of clientAccounts.targets[].namespace
   userLabel: ""           # must match one of that target's secrets[].userLabel
   intervalSeconds: 60
+  # Injection mode for the reader pod: "" (default sidecar) or "init".
+  # init = one-shot fetch at pod startup, then the init container exits.
+  injectMode: ""
   image:
     repository: "python"
     tag: "3.12-alpine"
