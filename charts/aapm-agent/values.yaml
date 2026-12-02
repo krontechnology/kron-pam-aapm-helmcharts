@@ -8,7 +8,7 @@ image:
   repository: krontechnology/aapm-agent
   pullPolicy: IfNotPresent
   # Overrides the image tag whose default is the chart appVersion.
-  tag: "1.8.5-patch1"
+  tag: "1.8.5"
 
 imagePullSecrets: []
 nameOverride: ""
@@ -123,6 +123,27 @@ persistence:
   accessMode: ReadWriteOnce
   # Leave empty to use the cluster's default StorageClass.
   storageClass: ""
+
+# gRPC TLS material for the agent. Two native modes:
+#   mode: pem      -> Secret contains <pem.certFile> + <pem.keyFile>
+#   mode: keystore -> Secret contains a single <keystore.file> (.p12/.jks/.pfx)
+#                     AND secrets.keystorePassword must be set to unlock it.
+# When tls.secretName is set the chart:
+#   - mounts that Secret at tls.mountPath
+#   - overrides config.app.grpc.security.dist.{certChain,privateKey} to
+#     point at the mounted files (privateKey left empty in keystore mode,
+#     the agent ignores it and uses the keystore password instead).
+# Leave tls.secretName empty to keep the manual flow (set extraVolumes +
+# config.app.grpc.security.dist by hand).
+tls:
+  mode: pem
+  secretName: ""
+  mountPath: /app/cert
+  pem:
+    certFile: server.crt
+    keyFile: server.pem
+  keystore:
+    file: keystore.p12
 
 extraVolumes: []
 # - name: aapm-agent-certs

@@ -25,6 +25,23 @@ spec:
       imagePullSecrets:
         {{- toYaml . | nindent 8 }}
       {{- end }}
+      {{- /*
+        Resolve gRPC TLS paths. When tls.secretName is set, derive certChain /
+        privateKey from the mounted Secret based on tls.mode (pem|keystore).
+        Otherwise fall back to whatever the user put under config.app.grpc.security.dist.
+      */}}
+      {{- $certChain := .Values.config.app.grpc.security.dist.certChain -}}
+      {{- $privateKey := .Values.config.app.grpc.security.dist.privateKey -}}
+      {{- if .Values.tls.secretName -}}
+        {{- $mount := .Values.tls.mountPath -}}
+        {{- if eq .Values.tls.mode "keystore" -}}
+          {{- $certChain = printf "file:%s/%s" $mount .Values.tls.keystore.file -}}
+          {{- $privateKey = "" -}}
+        {{- else -}}
+          {{- $certChain = printf "file:%s/%s" $mount .Values.tls.pem.certFile -}}
+          {{- $privateKey = printf "file:%s/%s" $mount .Values.tls.pem.keyFile -}}
+        {{- end -}}
+      {{- end }}
       containers:
         - name: {{ .Chart.Name }}
           image: "{{ .Values.image.repository }}:{{ .Values.image.tag | default .Chart.AppVersion }}"
@@ -83,9 +100,9 @@ spec:
             - name: GRPC_TLS_CIPHERS
               value: {{ .Values.config.app.grpc.security.ciphers | quote }}
             - name: APP_GRPC_SECURITY_DIST_CERT_CHAIN
-              value: {{ .Values.config.app.grpc.security.dist.certChain | quote }}
+              value: {{ $certChain | quote }}
             - name: APP_GRPC_SECURITY_DIST_PRIVATE_KEY
-              value: {{ .Values.config.app.grpc.security.dist.privateKey | quote }}
+              value: {{ $privateKey | quote }}
             - name: POD_NAME
               valueFrom:
                 fieldRef:
@@ -109,6 +126,11 @@ spec:
             - name: agent-creds
               mountPath: {{ .Values.persistence.mountPath }}
             {{- end }}
+            {{- if .Values.tls.secretName }}
+            - name: aapm-agent-tls
+              mountPath: {{ .Values.tls.mountPath }}
+              readOnly: true
+            {{- end }}
             {{- with .Values.extraVolumeMounts }}
             {{- toYaml . | nindent 12 }}
             {{- end }}
@@ -116,6 +138,12 @@ spec:
         - name: machine-id
           configMap:
             name: {{ include "kron-aapm-agent.fullname" . }}-machine-id
+        {{- if .Values.tls.secretName }}
+        - name: aapm-agent-tls
+          secret:
+            secretName: {{ .Values.tls.secretName }}
+            defaultMode: 420
+        {{- end }}
         {{- with .Values.extraVolumes }}
         {{- toYaml . | nindent 8 }}
         {{- end }}

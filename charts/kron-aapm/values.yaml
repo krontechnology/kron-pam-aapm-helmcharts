@@ -11,7 +11,7 @@ kron-aapm-agent:
 
   image:
     repository: krontechnology/aapm-agent
-    tag: "1.8.5-patch1"
+    tag: "1.8.5"
 
   # PAM Vault connection
   secrets:
