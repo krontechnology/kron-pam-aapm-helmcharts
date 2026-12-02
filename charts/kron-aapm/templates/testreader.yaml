@@ -10,6 +10,10 @@ Never logs the password itself — only an 8-char hash fingerprint is kept in me
 {{- if .Values.testReader.enabled }}
 {{- $ns := required "testReader.namespace is required when testReader.enabled is true" .Values.testReader.namespace -}}
 {{- $label := required "testReader.userLabel is required when testReader.enabled is true" .Values.testReader.userLabel -}}
+{{- $single := .Values.testReader.singleFile -}}
+{{- $defaultLookup := printf "%s_PASSWORD" (upper (replace "-" "_" $label)) -}}
+{{- $lookupKey := .Values.testReader.lookupKey | default $defaultLookup -}}
+{{- $keystoreFile := .Values.testReader.keystoreFile | default "/keystore/secrets.env" -}}
 ---
 apiVersion: v1
 kind: ConfigMap
@@ -18,12 +22,14 @@ metadata:
   namespace: {{ $ns }}
 data:
   app.py: |
-    """aapm-client's /keystore/<label>.env file is read periodically. Password is never logged."""
+    """Read the aapm-client keystore periodically. Password is never logged."""
     import os, re, time, json, hashlib, datetime
 
 
     LABEL = os.environ.get("USER_LABEL", "test-user")
+    MODE = os.environ.get("MODE", "single")  # "single" or "per-label"
     PATH = os.environ.get("KEYSTORE_FILE", f"/keystore/{LABEL}.env")
+    LOOKUP_KEY = os.environ.get("LOOKUP_KEY", "")
     INTERVAL = int(os.environ.get("INTERVAL_SECONDS", "60"))
 
 
@@ -31,14 +37,39 @@ data:
         print(f"{datetime.datetime.now(datetime.timezone.utc).isoformat(timespec='seconds')} {msg}", flush=True)
 
 
+    def unquote(v):
+        if len(v) >= 2 and v[0] == '"' and v[-1] == '"':
+            return v[1:-1].replace('\\"', '"').replace('\\\\', '\\')
+        return v
+
+
+    def parse_dotenv(text):
+        out = {}
+        for raw in text.splitlines():
+            s = raw.strip()
+            if not s or s.startswith("#"):
+                continue
+            if s.startswith("export "):
+                s = s[7:].lstrip()
+            if "=" not in s:
+                continue
+            k, v = s.split("=", 1)
+            out[k.strip()] = unquote(v)
+        return out
+
+
     def read_password():
-        raw = open(PATH, encoding="utf-8").read().strip()
+        text = open(PATH, encoding="utf-8").read()
+        if MODE == "single":
+            entries = parse_dotenv(text)
+            return entries.get(LOOKUP_KEY), None
+        raw = text.strip()
         value = raw.split("=", 1)[1] if re.match(r"^(export\s+)?[\w.-]+=", raw) else raw
         try:
             doc = json.loads(value)
             return doc["secret"]["password"], doc.get("properties", {}).get("validationStatus")
         except (ValueError, KeyError, TypeError):
-            return value.strip().strip("'\""), None
+            return unquote(value.strip()), None
 
 
     last_hash = None
@@ -48,11 +79,14 @@ data:
                 log(f"FAIL {PATH} not found yet")
             else:
                 pwd, validation = read_password()
-                h = hashlib.sha256(pwd.encode()).hexdigest()[:8]
-                changed = "changed" if last_hash and h != last_hash else ("first-read" if not last_hash else "same")
-                last_hash = h
-                age = int(time.time() - os.path.getmtime(PATH))
-                log(f"OK file={PATH} validation={validation} file-age={age}s state={changed}")
+                if pwd is None:
+                    log(f"FAIL file={PATH} mode={MODE} lookupKey={LOOKUP_KEY} state=key-missing")
+                else:
+                    h = hashlib.sha256(pwd.encode()).hexdigest()[:8]
+                    changed = "changed" if last_hash and h != last_hash else ("first-read" if not last_hash else "same")
+                    last_hash = h
+                    age = int(time.time() - os.path.getmtime(PATH))
+                    log(f"OK file={PATH} mode={MODE} key={LOOKUP_KEY} validation={validation} file-age={age}s state={changed}")
         except Exception as e:  # noqa: BLE001
             log(f"FAIL {type(e).__name__}: {e}")
         time.sleep(INTERVAL if os.path.exists(PATH) else 10)
@@ -100,6 +134,12 @@ spec:
               value: {{ $label | quote }}
             - name: INTERVAL_SECONDS
               value: {{ .Values.testReader.intervalSeconds | quote }}
+            - name: MODE
+              value: {{ ternary "single" "per-label" $single | quote }}
+            - name: KEYSTORE_FILE
+              value: {{ $keystoreFile | quote }}
+            - name: LOOKUP_KEY
+              value: {{ $lookupKey | quote }}
           securityContext:
             allowPrivilegeEscalation: false
             capabilities:

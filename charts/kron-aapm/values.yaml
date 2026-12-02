@@ -1,11 +1,3 @@
-# Single values file for installing Kron AAPM Agent + Sidecar together.
-# Each top-level key below corresponds to a subchart. Any value under a
-# subchart key is forwarded to that subchart as its own values.
-#
-# Only the most commonly tuned fields are shown here. Full option sets:
-#   - kron-aapm-agent:   charts/aapm-agent/values.yaml
-#   - kron-aapm-sidecar: charts/aapm-sidecar/values.yaml
-
 kron-aapm-agent:
   enabled: true
 
@@ -19,6 +11,34 @@ kron-aapm-agent:
     address: "<your-pam-address>"
     failoverAddress: ""
     keystorePassword: ""
+
+  # gRPC TLS material. Set create=true to let the chart build the Secret from
+  # the fields below; leave create=false and set secretName to mount a Secret
+  # created out of band. See charts/aapm-agent/values.yaml for the full schema.
+  #
+  # PEM (recommended, inline via --set-file):
+  #   helm install kron-aapm ./kron-aapm \
+  #     --set 'kron-aapm-agent.tls.create=true' \
+  #     --set 'kron-aapm-agent.tls.mode=pem' \
+  #     --set-file 'kron-aapm-agent.tls.pem.cert=./certs/server.crt' \
+  #     --set-file 'kron-aapm-agent.tls.pem.key=./certs/server.pem'
+  #
+  # Keystore (.p12/.jks — base64 first because binary cannot round-trip):
+  #   helm install kron-aapm ./kron-aapm \
+  #     --set 'kron-aapm-agent.tls.create=true' \
+  #     --set 'kron-aapm-agent.tls.mode=keystore' \
+  #     --set 'kron-aapm-agent.secrets.keystorePassword=testpass123' \
+  #     --set "kron-aapm-agent.tls.keystore.base64Data=$(base64 -i ./certs/keystore.p12 | tr -d '\n')"
+  tls:
+    create: false
+    secretName: ""
+    keepOnUninstall: true
+    mode: pem
+    pem:
+      cert: ""
+      key: ""
+    keystore:
+      base64Data: ""
 
   config:
     singleconnect:
@@ -58,7 +78,7 @@ kron-aapm-sidecar:
     pollIntervalMs: 30000
 
 aapm-service:
-  enabled: false   # flip to true to install the service alongside agent/sidecar
+  enabled: false # flip to true to install the service alongside agent/sidecar
 
   image:
     repository: krontechnology/aapm-service
@@ -105,10 +125,10 @@ aapm-service:
     #   secretKey: "user1-secret"
     #   tokenKey: "user1-token"
 
-# Umbrella-managed Secrets consumed by aapm-service.
-#   - aapm-vault-secret is always needed (VAULT_API_KEY env is unconditional).
-#   - aapm-client-credentials is only created if clientCredentials below has
-#     entries; keys must match aapm-service.client.users[].secretKey / tokenKey.
+    # Umbrella-managed Secrets consumed by aapm-service.
+    #   - aapm-vault-secret is always needed (VAULT_API_KEY env is unconditional).
+    #   - aapm-client-credentials is only created if clientCredentials below has
+    #     entries; keys must match aapm-service.client.users[].secretKey / tokenKey.
 aapmServiceSecrets:
   create: true
   vaultApiKey: "<your-vault-api-key>"
@@ -116,18 +136,27 @@ aapmServiceSecrets:
   # user1-secret: "actual-account-name"
   # user1-token:  "actual-pam-token"
 
-# Optional "canary" reader pod that proves the sidecar is working:
-# it reads /keystore/<userLabel>.env every intervalSeconds, logs
-# first-read / same / changed state, and NEVER logs the password itself.
-# Useful for acceptance tests and for watching password rotation.
+  # Optional "canary" reader pod that proves the sidecar is working:
+  # it reads /keystore/<userLabel>.env every intervalSeconds, logs
+  # first-read / same / changed state, and NEVER logs the password itself.
+  # Useful for acceptance tests and for watching password rotation.
 testReader:
   enabled: false
-  namespace: ""           # must match one of clientAccounts.targets[].namespace
-  userLabel: ""           # must match one of that target's secrets[].userLabel
+  namespace: "" # must match one of clientAccounts.targets[].namespace
+  userLabel: "" # must match one of that target's secrets[].userLabel
   intervalSeconds: 60
   # Injection mode for the reader pod: "" (default sidecar) or "init".
   # init = one-shot fetch at pod startup, then the init container exits.
   injectMode: ""
+  # When the client is running in single-file output mode (default), the reader
+  # watches /keystore/secrets.env and looks up `lookupKey` inside it. Leave
+  # singleFile=false to watch the legacy /keystore/<userLabel>.env file instead.
+  singleFile: true
+  keystoreFile: "/keystore/secrets.env"
+  # Which KEY in the aggregated dotenv file to watch. For a userLabel "db-user"
+  # with showUsername=true the agent emits DB_USER_USERNAME and DB_USER_PASSWORD;
+  # default picks the password line.
+  lookupKey: ""
   image:
     repository: "python"
     tag: "3.12-alpine"
@@ -146,6 +175,21 @@ testReader:
 clientAccounts:
   pollIntervalMs: 30000
   createNamespaces: false
+  # How the aapm-client writes fetched credentials into the shared /keystore.
+  # Applies to every target below; a target can override it under `output:`.
+  #
+  #   mode:   single    -> one aggregated file (default; HashiCorp-style)
+  #           per-label -> legacy /keystore/<label>.env per secret
+  #           both      -> write both
+  #   path:   absolute path of the single file (ignored for per-label)
+  #   format: dotenv    -> KEY="value"       (default; safe for `source` + dotenv libs)
+  #           export    -> export KEY="value"
+  #   includeMetadata:  prepend a "# Generated at ..." header line
+  output:
+    mode: single
+    path: /keystore/secrets.env
+    format: dotenv
+    includeMetadata: false
   targets: []
   # - namespace: my-app-ns
   #   secrets:
@@ -153,3 +197,7 @@ clientAccounts:
   #       secret: "db-admin-account"
   #       token: "xxx"
   #       accPath: "/"
+  #   # optional per-target override:
+  #   # output:
+  #   #   mode: single
+  #   #   path: /keystore/secrets.env

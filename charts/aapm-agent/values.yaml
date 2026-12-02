@@ -135,27 +135,66 @@ persistence:
   accessMode: ReadWriteOnce
   # Leave empty to use the cluster's default StorageClass.
   storageClass: ""
+  # Some CSI drivers (NFS, legacy on-prem storage) silently ignore
+  # podSecurityContext.fsGroup, leaving the PVC mounted as root:root 755.
+  # The agent process runs as pamuser (1020) and then fails with
+  # AccessDeniedException on /etc/kron-agent/<agentName>.
+  # When chownOnStart is true the chart injects a root initContainer that
+  # chowns the mount to pamuser's UID:GID and sets a setgid-friendly mode
+  # before the agent starts. Set false on clusters where fsGroup works
+  # (EKS/GKE/AKS with the standard CSI drivers, local-path, hostPath).
+  chownOnStart: true
+  chownUser: 1020
+  chownGroup: 1020
+  chownMode: "2775"
 
 # gRPC TLS material for the agent. Two native modes:
 #   mode: pem      -> Secret contains <pem.certFile> + <pem.keyFile>
 #   mode: keystore -> Secret contains a single <keystore.file> (.p12/.jks/.pfx)
 #                     AND secrets.keystorePassword must be set to unlock it.
-# When tls.secretName is set the chart:
-#   - mounts that Secret at tls.mountPath
+#
+# Three ways to supply the TLS material (pick one):
+#   A) create=true + inline strings       -> small PEM in values.yaml
+#   B) create=true + `helm --set-file`    -> cert/key/keystore from local files
+#   C) create=false + secretName=<name>   -> mount a Secret made out of band
+#
+# When a Secret is in play (A/B generate one, C points to one) the chart:
+#   - mounts it at tls.mountPath
 #   - overrides config.app.grpc.security.dist.{certChain,privateKey} to
 #     point at the mounted files (privateKey left empty in keystore mode,
 #     the agent ignores it and uses the keystore password instead).
-# Leave tls.secretName empty to keep the manual flow (set extraVolumes +
-# config.app.grpc.security.dist by hand).
+#
+# Leave create=false AND secretName empty to keep the manual flow
+# (set extraVolumes + config.app.grpc.security.dist by hand).
 tls:
-  mode: pem
+  # Have the chart create the Secret from the fields below. Leave false to
+  # mount a pre-existing Secret named by `secretName`.
+  create: false
+  # Pre-existing Secret name when create=false. When create=true and this is
+  # empty the chart uses the fixed name "aapm-agent-tls" (release-independent
+  # so a reinstall picks it right back up).
   secretName: ""
+  # Keep the Secret around after `helm uninstall` so cert rotation does not
+  # have to re-enroll with PAM. Only applies when create=true.
+  keepOnUninstall: true
+  mode: pem
   mountPath: /app/cert
   pem:
     certFile: server.crt
     keyFile: server.pem
+    # Inline PEM (for create=true). Prefer `helm install --set-file` for
+    # these fields to avoid pasting multi-line PEM into values.yaml:
+    #   --set-file kron-aapm-agent.tls.pem.cert=./server.crt
+    #   --set-file kron-aapm-agent.tls.pem.key=./server.pem
+    cert: ""
+    key: ""
   keystore:
     file: keystore.p12
+    # Binary keystore content (for create=true). Must be base64-encoded first
+    # because Helm cannot round-trip raw binary through values:
+    #   --set 'kron-aapm-agent.tls.keystore.base64Data=$(base64 -i keystore.p12 | tr -d "\n")'
+    # OR drop it into values.yaml as a single base64 string.
+    base64Data: ""
 
 extraVolumes: []
 # - name: aapm-agent-certs

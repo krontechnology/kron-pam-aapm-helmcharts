@@ -3,7 +3,7 @@ apiVersion: autoscaling/v2
 kind: HorizontalPodAutoscaler
 metadata:
   name: {{ include "kron-aapm-sidecar.fullname" . }}
-  namespace: {{ .Values.namespace.name }}
+  namespace: {{ include "kron-aapm-sidecar.namespace" . }}
   labels:
     {{- include "kron-aapm-sidecar.labels" . | nindent 4 }}
 spec:

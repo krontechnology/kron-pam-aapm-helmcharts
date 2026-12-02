@@ -2,7 +2,7 @@ apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: {{ include "kron-aapm-sidecar.fullname" . }}
-  namespace: {{ .Values.namespace.name }}
+  namespace: {{ include "kron-aapm-sidecar.namespace" . }}
   labels:
     app: {{ include "kron-aapm-sidecar.fullname" . }}
 spec:

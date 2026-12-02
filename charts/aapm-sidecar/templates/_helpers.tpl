@@ -24,6 +24,23 @@ If release name contains chart name it will be used as a full name.
 {{- end }}
 
 {{/*
+Resolve the namespace every resource in this chart lives in.
+
+`.Values.namespace.name` overrides the release namespace when the install
+wants to put the injector somewhere other than where the Helm release
+tracks ownership (rare — only when the umbrella chart or an operator
+hands the sidecar chart an explicit target).
+
+Empty / unset -> falls back to the release namespace, which is what
+`helm install --namespace <ns>` (or the umbrella's own `-n`) sets. This
+avoids the historical trap where `namespace.name: ""` produced an empty
+`subjects[0].namespace` in the ClusterRoleBinding.
+*/}}
+{{- define "kron-aapm-sidecar.namespace" -}}
+{{- default .Release.Namespace .Values.namespace.name -}}
+{{- end }}
+
+{{/*
 Create chart name and version as used by the chart label.
 */}}
 {{- define "kron-aapm-sidecar.chart" -}}

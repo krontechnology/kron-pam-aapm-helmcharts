@@ -29,14 +29,39 @@ spec:
       securityContext:
         {{- toYaml . | nindent 8 }}
       {{- end }}
+      {{- if and .Values.persistence.enabled .Values.persistence.chownOnStart }}
+      initContainers:
+        - name: fix-perms
+          image: "{{ .Values.image.repository }}:{{ .Values.image.tag | default .Chart.AppVersion }}"
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          command:
+            - sh
+            - -c
+            - |
+              chown -R {{ .Values.persistence.chownUser }}:{{ .Values.persistence.chownGroup }} {{ .Values.persistence.mountPath }} && \
+              chmod {{ .Values.persistence.chownMode }} {{ .Values.persistence.mountPath }}
+          securityContext:
+            runAsUser: 0
+          volumeMounts:
+            - name: agent-creds
+              mountPath: {{ .Values.persistence.mountPath }}
+      {{- end }}
       {{- /*
-        Resolve gRPC TLS paths. When tls.secretName is set, derive certChain /
-        privateKey from the mounted Secret based on tls.mode (pem|keystore).
-        Otherwise fall back to whatever the user put under config.app.grpc.security.dist.
+        Resolve gRPC TLS paths. When the chart manages the Secret (tls.create)
+        or the user points to an existing one (tls.secretName), derive certChain
+        / privateKey from the mounted Secret based on tls.mode (pem|keystore).
+        Otherwise fall back to whatever the user put under
+        config.app.grpc.security.dist.
       */}}
+      {{- $tlsSecretName := "" -}}
+      {{- if .Values.tls.create -}}
+        {{- $tlsSecretName = default "aapm-agent-tls" .Values.tls.secretName -}}
+      {{- else if .Values.tls.secretName -}}
+        {{- $tlsSecretName = .Values.tls.secretName -}}
+      {{- end -}}
       {{- $certChain := .Values.config.app.grpc.security.dist.certChain -}}
       {{- $privateKey := .Values.config.app.grpc.security.dist.privateKey -}}
-      {{- if .Values.tls.secretName -}}
+      {{- if $tlsSecretName -}}
         {{- $mount := .Values.tls.mountPath -}}
         {{- if eq .Values.tls.mode "keystore" -}}
           {{- $certChain = printf "file:%s/%s" $mount .Values.tls.keystore.file -}}
@@ -134,7 +159,7 @@ spec:
             - name: agent-creds
               mountPath: {{ .Values.persistence.mountPath }}
             {{- end }}
-            {{- if .Values.tls.secretName }}
+            {{- if $tlsSecretName }}
             - name: aapm-agent-tls
               mountPath: {{ .Values.tls.mountPath }}
               readOnly: true
@@ -146,10 +171,10 @@ spec:
         - name: machine-id
           configMap:
             name: {{ include "kron-aapm-agent.fullname" . }}-machine-id
-        {{- if .Values.tls.secretName }}
+        {{- if $tlsSecretName }}
         - name: aapm-agent-tls
           secret:
-            secretName: {{ .Values.tls.secretName }}
+            secretName: {{ $tlsSecretName }}
             defaultMode: 420
         {{- end }}
         {{- with .Values.extraVolumes }}
