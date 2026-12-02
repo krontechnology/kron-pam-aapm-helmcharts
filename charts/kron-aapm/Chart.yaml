@@ -2,8 +2,8 @@ apiVersion: v2
 name: kron-aapm
 description: Umbrella chart to install Kron AAPM Agent and Sidecar together from a single values.yaml
 type: application
-version: 1.4.4
-appVersion: "1.4.4"
+version: 1.4.3
+appVersion: "1.4.3"
 dependencies:
   - name: kron-aapm-agent
     version: "1.4.3"
