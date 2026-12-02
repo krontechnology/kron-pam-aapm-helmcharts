@@ -69,15 +69,27 @@ container:
 
 podAnnotations: { aapm-sidecar-injector.kron.com/inject: "false" }
 
-podSecurityContext: {} # fsGroup: 2000
+# Pod-level securityContext. fsGroup is REQUIRED so kubelet chowns the
+# /etc/kron-agent PVC mount to the agent's group — without it the agent
+# process cannot create /etc/kron-agent/<agentName> on first boot.
+# The baseline image runs as UID/GID 1020 (pamuser). Override if your
+# cluster policy fixes a different UID/GID.
+podSecurityContext:
+  fsGroup: 1020
+  fsGroupChangePolicy: OnRootMismatch
 
+# Container-level securityContext. Empty by default; set the hardening
+# flags your platform requires (OpenShift SCC, PSS restricted, etc.).
 securityContext: {}
+  # allowPrivilegeEscalation: false
+  # readOnlyRootFilesystem: true
+  # runAsNonRoot: true
+  # runAsUser: 1020
   # capabilities:
   #   drop:
   #   - ALL
-  # readOnlyRootFilesystem: true
-  # runAsNonRoot: true
-  # runAsUser: 1000
+  # seccompProfile:
+  #   type: RuntimeDefault
 
 service:
   type: NodePort
