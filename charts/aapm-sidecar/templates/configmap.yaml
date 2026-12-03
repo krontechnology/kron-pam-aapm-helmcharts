@@ -39,8 +39,11 @@ data:
          mountPath: /etc/aapm-config
          readOnly: true
     volumes:
+       {{- $ed := dict }}
+       {{- with .Values.volumeMounts.medium }}{{- $_ := set $ed "medium" . }}{{- end }}
+       {{- with .Values.volumeMounts.sizeLimit }}{{- $_ := set $ed "sizeLimit" . }}{{- end }}
        - name: {{ .Values.volumeMounts.name }}
-         emptyDir: {}
+         emptyDir: {{ $ed | toJson }}
        - name: aapm-client-config
          secret:
            secretName: aapm-client-secret

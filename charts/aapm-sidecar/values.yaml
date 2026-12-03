@@ -14,7 +14,7 @@ sidecarImage:
   repository: krontechnology/aapm-client
   pullPolicy: IfNotPresent
   # Overrides the image tag whose default is the chart appVersion.
-  tag: "1.2.5"
+  tag: "1.2.6"
   name: "aapm-client"
 
 imagePullSecrets: []
@@ -74,6 +74,13 @@ service:
 volumeMounts:
   name: "keystore"
   path: "/keystore"
+  # Backing store for the keystore emptyDir mounted into every injected pod.
+  #   medium: ""        -> node disk (default; preserves current behavior)
+  #   medium: "Memory"  -> tmpfs (RAM-backed; secrets never touch disk/swap,
+  #                        wiped on pod stop). Pair with sizeLimit, since tmpfs
+  #                        usage counts against the workload pod's memory limit.
+  medium: ""
+  sizeLimit: ""
 
 resources: {}
   # We usually recommend not to specify default resources and to leave this as a conscious

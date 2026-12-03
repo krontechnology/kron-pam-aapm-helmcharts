@@ -5,6 +5,7 @@ metadata:
   namespace: {{ include "kron-aapm-sidecar.namespace" . }}
   labels:
     app: {{ include "kron-aapm-sidecar.fullname" . }}
+    {{- include "kron-aapm-sidecar.labels" . | nindent 4 }}
 spec:
   {{- if not .Values.autoscaling.enabled }}
   replicas: {{ .Values.replicaCount }}
@@ -16,6 +17,7 @@ spec:
     metadata:
       labels:
         app: {{ include "kron-aapm-sidecar.fullname" . }}
+        {{- include "kron-aapm-sidecar.labels" . | nindent 8 }}
     spec:
       serviceAccountName: {{ .Values.serviceAccount.name }}
       containers:

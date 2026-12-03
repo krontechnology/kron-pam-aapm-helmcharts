@@ -211,4 +211,11 @@ extraVolumeMounts: []
 # Set to override with an ingress/LB name, VPN IP, or cluster-specific label.
 advertisedIp: ""
 
-extraEnv: []
+# Silence the harmless JVM "Could not lock System prefs. Unix error code 2"
+# WARN that Timer-2 emits every ~30s because /etc/.java isn't writable in
+# the container. Spring Boot binds LOGGING_LEVEL_<logger>=<level> to logback
+# at startup — no image change, no filesystem assumption, works with
+# readOnlyRootFilesystem.
+extraEnv:
+  - name: LOGGING_LEVEL_JAVA_UTIL_PREFS
+    value: "ERROR"
