@@ -48,7 +48,7 @@ stringData:
           path: {{ $output.path | default "/keystore/secrets.env" | quote }}
           format: {{ $output.format | default "dotenv" }}
           include-metadata: {{ $output.includeMetadata | default false }}
-        accounts:
+        secrets:
           {{- $tokens := .Values.aapm.tokens | default dict }}
           {{- range .Values.aapm.accounts }}
           {{- $tok := index $tokens .userLabel | default "" }}

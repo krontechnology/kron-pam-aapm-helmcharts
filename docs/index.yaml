@@ -3,7 +3,7 @@ entries:
   aapm-service:
   - apiVersion: v2
     appVersion: 1.2.3
-    created: "2026-12-04T23:11:50.363315+03:00"
+    created: "2026-12-05T00:13:36.623748+03:00"
     description: Aapm Service Helm Chart for Kubernetes
     digest: cd55730bc2156cee5d9b41a641609a2a1529ccfdfa2b69a27c96f14e250f1d17
     name: aapm-service
@@ -13,7 +13,7 @@ entries:
     version: 1.2.9
   - apiVersion: v2
     appVersion: 1.2.2
-    created: "2026-12-04T23:11:50.362754+03:00"
+    created: "2026-12-05T00:13:36.623332+03:00"
     description: Aapm Service Helm Chart for Kubernetes
     digest: 4b6eef6e2b677641661ff84faa9f36f89f1b1ea81a978ebd3bdfa1b7f80da5fd
     name: aapm-service
@@ -24,7 +24,7 @@ entries:
   kron-aapm:
   - apiVersion: v2
     appVersion: 1.4.4
-    created: "2026-12-04T23:11:50.377416+03:00"
+    created: "2026-12-05T00:13:36.638563+03:00"
     dependencies:
     - condition: kron-aapm-agent.enabled
       name: kron-aapm-agent
@@ -48,7 +48,7 @@ entries:
     version: 1.4.4
   - apiVersion: v2
     appVersion: 1.4.3
-    created: "2026-12-04T23:11:50.376458+03:00"
+    created: "2026-12-05T00:13:36.637309+03:00"
     dependencies:
     - condition: kron-aapm-agent.enabled
       name: kron-aapm-agent
@@ -72,7 +72,7 @@ entries:
     version: 1.4.3
   - apiVersion: v2
     appVersion: 1.4.2
-    created: "2026-12-04T23:11:50.374964+03:00"
+    created: "2026-12-05T00:13:36.635888+03:00"
     dependencies:
     - condition: kron-aapm-agent.enabled
       name: kron-aapm-agent
@@ -96,7 +96,7 @@ entries:
     version: 1.4.2
   - apiVersion: v2
     appVersion: 1.4.1
-    created: "2026-12-04T23:11:50.373287+03:00"
+    created: "2026-12-05T00:13:36.634613+03:00"
     dependencies:
     - condition: kron-aapm-agent.enabled
       name: kron-aapm-agent
@@ -120,7 +120,7 @@ entries:
     version: 1.4.1
   - apiVersion: v2
     appVersion: 1.4.0
-    created: "2026-12-04T23:11:50.372104+03:00"
+    created: "2026-12-05T00:13:36.632829+03:00"
     dependencies:
     - condition: kron-aapm-agent.enabled
       name: kron-aapm-agent
@@ -144,7 +144,7 @@ entries:
     version: 1.4.0
   - apiVersion: v2
     appVersion: 1.3.0
-    created: "2026-12-04T23:11:50.370982+03:00"
+    created: "2026-12-05T00:13:36.631584+03:00"
     dependencies:
     - condition: kron-aapm-agent.enabled
       name: kron-aapm-agent
@@ -168,7 +168,7 @@ entries:
     version: 1.3.0
   - apiVersion: v2
     appVersion: 1.2.1
-    created: "2026-12-04T23:11:50.36985+03:00"
+    created: "2026-12-05T00:13:36.63057+03:00"
     dependencies:
     - condition: kron-aapm-agent.enabled
       name: kron-aapm-agent
@@ -192,7 +192,7 @@ entries:
     version: 1.2.1
   - apiVersion: v2
     appVersion: 1.2.0
-    created: "2026-12-04T23:11:50.368727+03:00"
+    created: "2026-12-05T00:13:36.629377+03:00"
     dependencies:
     - condition: kron-aapm-agent.enabled
       name: kron-aapm-agent
@@ -216,7 +216,7 @@ entries:
     version: 1.2.0
   - apiVersion: v2
     appVersion: 1.1.1
-    created: "2026-12-04T23:11:50.366028+03:00"
+    created: "2026-12-05T00:13:36.62819+03:00"
     dependencies:
     - condition: kron-aapm-agent.enabled
       name: kron-aapm-agent
@@ -240,7 +240,7 @@ entries:
     version: 1.1.1
   - apiVersion: v2
     appVersion: 1.1.0
-    created: "2026-12-04T23:11:50.365114+03:00"
+    created: "2026-12-05T00:13:36.625443+03:00"
     dependencies:
     - condition: kron-aapm-agent.enabled
       name: kron-aapm-agent
@@ -264,7 +264,7 @@ entries:
     version: 1.1.0
   - apiVersion: v2
     appVersion: 1.0.1
-    created: "2026-12-04T23:11:50.364117+03:00"
+    created: "2026-12-05T00:13:36.624499+03:00"
     dependencies:
     - condition: kron-aapm-agent.enabled
       name: kron-aapm-agent
@@ -285,7 +285,7 @@ entries:
   kron-aapm-agent:
   - apiVersion: v2
     appVersion: 1.8.5
-    created: "2026-12-04T23:11:50.381196+03:00"
+    created: "2026-12-05T00:13:36.64234+03:00"
     description: Kron Aapm Agent for Kubernetes
     digest: 7cdbbc660354a40130f87e1ac9a30de5d66c10d231ee43e19a1af41627e46277
     name: kron-aapm-agent
@@ -295,7 +295,7 @@ entries:
     version: 1.4.3
   - apiVersion: v2
     appVersion: 1.8.5
-    created: "2026-12-04T23:11:50.3803+03:00"
+    created: "2026-12-05T00:13:36.641864+03:00"
     description: Kron Aapm Agent for Kubernetes
     digest: e6ef17387aa509e290bef398b4c4284f7134a6c3bfead53b88d124a91e7143bf
     name: kron-aapm-agent
@@ -305,7 +305,7 @@ entries:
     version: 1.4.2
   - apiVersion: v2
     appVersion: 1.8.5
-    created: "2026-12-04T23:11:50.379848+03:00"
+    created: "2026-12-05T00:13:36.641498+03:00"
     description: Kron Aapm Agent for Kubernetes
     digest: 5e3928a099cc5ef972fbc589457b97efc58ab40a670f176b1d08481df16d1542
     name: kron-aapm-agent
@@ -315,7 +315,7 @@ entries:
     version: 1.4.1
   - apiVersion: v2
     appVersion: 1.8.5-patch1
-    created: "2026-12-04T23:11:50.379445+03:00"
+    created: "2026-12-05T00:13:36.640946+03:00"
     description: Kron Aapm Agent for Kubernetes
     digest: 45d4b80c4a96b0303e8d14b51801dac2f931f1fb9f7293a5d788c51d9cd2efbc
     name: kron-aapm-agent
@@ -325,7 +325,7 @@ entries:
     version: 1.4.0
   - apiVersion: v2
     appVersion: 1.8.5
-    created: "2026-12-04T23:11:50.379077+03:00"
+    created: "2026-12-05T00:13:36.640206+03:00"
     description: Kron Aapm Agent for Kubernetes
     digest: 2787cf4a45f5ae0461a5c196d310fac81a6c1b355d69234890d71cf05a9ddf9b
     name: kron-aapm-agent
@@ -335,7 +335,7 @@ entries:
     version: 1.3.1
   - apiVersion: v2
     appVersion: 1.8.5
-    created: "2026-12-04T23:11:50.378712+03:00"
+    created: "2026-12-05T00:13:36.63975+03:00"
     description: Kron Aapm Agent for Kubernetes
     digest: 5a2eaf938c7b433de6ee07085a47c32072f8c4c0e247879b52c2968453db1b05
     name: kron-aapm-agent
@@ -345,7 +345,7 @@ entries:
     version: 1.3.0
   - apiVersion: v2
     appVersion: 1.8.5
-    created: "2026-12-04T23:11:50.378223+03:00"
+    created: "2026-12-05T00:13:36.639355+03:00"
     description: Kron Aapm Agent for Kubernetes
     digest: 9085900aa94b9c7d4fb8040e2b3834fe7ac6ddc68c8f510e87b55a3a88ebf113
     name: kron-aapm-agent
@@ -355,7 +355,7 @@ entries:
     version: 1.2.9
   - apiVersion: v2
     appVersion: 1.8.5
-    created: "2026-12-04T23:11:50.377833+03:00"
+    created: "2026-12-05T00:13:36.639016+03:00"
     description: Kron Aapm Agent for Kubernetes
     digest: b21bd067243091aa84a9cbe7f2481aef2cd3552ad23580bf984593e1e0276b98
     name: kron-aapm-agent
@@ -366,13 +366,13 @@ entries:
   kron-aapm-client-lib:
   - apiVersion: v2
     appVersion: 1.3.0
-    created: "2026-12-04T23:11:50.381338+03:00"
+    created: "2026-12-05T00:13:36.64244+03:00"
     description: 'Library chart that encodes the Kron AAPM sidecar-injector contract
       (Secret name/key, pod annotation keys, app env var names) for consuming application
       charts. The app chart only declares which PAM accounts it needs; this library
       renders the aapm-client-secret, the injector pod annotations, and the app container
       env vars. '
-    digest: 33c15b49f83fb96c8aeb30d281e78b3911f48d3f336ef2be4a6879380ded2d7b
+    digest: b51dc9a3e97ad30cdeec3ef06174532185fe5165af2598c1f360da7fb876491c
     name: kron-aapm-client-lib
     type: library
     urls:
@@ -381,7 +381,7 @@ entries:
   kron-aapm-sidecar:
   - apiVersion: v2
     appVersion: 1.3.0
-    created: "2026-12-04T23:11:50.383284+03:00"
+    created: "2026-12-05T00:13:36.644115+03:00"
     description: Kron Aapm sidecar for Kubernetes
     digest: 5d8955fe528af84efbe321fa073e5d72d6754d8a99eefd9a90a2afec4dbf257b
     name: kron-aapm-sidecar
@@ -391,7 +391,7 @@ entries:
     version: 1.3.0
   - apiVersion: v2
     appVersion: 1.2.6
-    created: "2026-12-04T23:11:50.383068+03:00"
+    created: "2026-12-05T00:13:36.643808+03:00"
     description: Kron Aapm sidecar for Kubernetes
     digest: 8adba2cc8a064c74140ec76e205f2a2144e035c7d4a1d78d8ded5e9dfa2bc5ed
     name: kron-aapm-sidecar
@@ -401,7 +401,7 @@ entries:
     version: 1.2.9
   - apiVersion: v2
     appVersion: 1.2.4
-    created: "2026-12-04T23:11:50.382678+03:00"
+    created: "2026-12-05T00:13:36.643471+03:00"
     description: Kron Aapm sidecar for Kubernetes
     digest: e50ecb844c99ab6a14f70f9bd948be4e9ac87f54702fecac68faa0ef2e206c13
     name: kron-aapm-sidecar
@@ -411,7 +411,7 @@ entries:
     version: 1.2.8
   - apiVersion: v2
     appVersion: 1.2.3
-    created: "2026-12-04T23:11:50.382227+03:00"
+    created: "2026-12-05T00:13:36.643229+03:00"
     description: Kron Aapm sidecar for Kubernetes
     digest: aca4739a979125740bf09c86b8818f5794e0c68c211a337abab2c68ce2302294
     name: kron-aapm-sidecar
@@ -421,7 +421,7 @@ entries:
     version: 1.2.7
   - apiVersion: v2
     appVersion: 1.2.2
-    created: "2026-12-04T23:11:50.381814+03:00"
+    created: "2026-12-05T00:13:36.642874+03:00"
     description: Kron Aapm sidecar for Kubernetes
     digest: 57f8e66b1178ae7b46918872b138f6861ba303703060c4477f178abceed00703
     name: kron-aapm-sidecar
@@ -429,4 +429,4 @@ entries:
     urls:
     - https://krontechnology.github.io/kron-pam-aapm-helmcharts/kron-aapm-sidecar-1.2.6.tgz
     version: 1.2.6
-generated: "2026-12-04T23:11:50.362119+03:00"
+generated: "2026-12-05T00:13:36.622382+03:00"
