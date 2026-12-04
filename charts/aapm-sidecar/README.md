@@ -37,14 +37,28 @@ helm repo update
 
 ## Installation
 
-### Step 1 — Create and label the target namespace
+### Step 1 — Create the target namespace
 
-The webhook only injects into namespaces labeled `aapm-injection: enabled`.
+Starting with chart 1.3.0 / injector image 1.3.0 the webhook registers
+cluster-wide with `failurePolicy: Ignore` by default (Vault Agent Injector
+pattern). The pod annotation
+`aapm-sidecar-injector.kron.com/inject=true` is the sole opt-in signal; no
+namespace label is required and the app chart's `helm install
+--create-namespace` is sufficient.
 
 ```bash
 kubectl create namespace <target_namespace>
-kubectl label namespace <target_namespace> aapm-injection=enabled
 ```
+
+> **Strict mode (optional):** to require namespace-level opt-in in addition
+> to the pod annotation, install the chart with
+> `--set webhook.namespaceOptInLabel=aapm-injection=enabled` and label the
+> target namespace accordingly:
+> ```bash
+> kubectl label namespace <target_namespace> aapm-injection=enabled
+> ```
+> Pre-1.3.0 deployments used this as the default; migrating consumers can
+> leave the label in place — the new webhook ignores it.
 
 ### Step 2 — Create required resources in the target namespace
 

@@ -27,6 +27,12 @@ spec:
           args:
           - -service-name={{ include "kron-aapm-sidecar.fullname" . }}
           - -sidecar-config-file=/etc/webhook/config/sidecarconfig.yaml
+          {{- with .Values.webhook.failurePolicy }}
+          - -failure-policy={{ . }}
+          {{- end }}
+          {{- with .Values.webhook.namespaceOptInLabel }}
+          - -namespace-opt-in-label={{ . }}
+          {{- end }}
           env:
           - name: POD_NAMESPACE
             valueFrom:

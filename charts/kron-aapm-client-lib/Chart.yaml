@@ -1,0 +1,11 @@
+apiVersion: v2
+name: kron-aapm-client-lib
+description: |
+  Library chart that encodes the Kron AAPM sidecar-injector contract
+  (Secret name/key, pod annotation keys, app env var names) for
+  consuming application charts. The app chart only declares which PAM
+  accounts it needs; this library renders the aapm-client-secret, the
+  injector pod annotations, and the app container env vars.
+type: library
+version: 1.0.0
+appVersion: "1.3.0"

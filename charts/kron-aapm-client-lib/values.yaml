@@ -1,0 +1,27 @@
+# Library chart values are not used directly; the consumer app chart
+# supplies .Values.aapm.* and the templates apply defaults via `| default`.
+# This file exists to satisfy `helm lint` and to document the schema
+# consumers are expected to provide.
+#
+# Expected consumer schema (under the `aapm` key):
+#
+# aapm:
+#   inject: "true"                   # pod annotation value
+#   injectMode: "init"               # "init" or "sidecar"
+#   pollIntervalMs: 30000            # optional, default 30000
+#   output:                          # optional, defaults to single/dotenv
+#     mode: single                   # single | per-label | per-field | both
+#     path: /keystore/secrets.env
+#     format: dotenv                 # dotenv | export | json
+#     includeMetadata: false
+#   accounts:                        # REQUIRED, non-empty
+#   - userLabel: test_account
+#     secret: test-secret
+#     accPath: /TestGroup
+#   - userLabel: api_account
+#     secret: api-secret
+#     accPath: /ApiGroup
+#   tokens: {}                       # keyed by userLabel; CI-injected
+#                                    # e.g. --set-string aapm.tokens.test_account=$TEST_ACCOUNT_TOKEN
+
+aapm: {}

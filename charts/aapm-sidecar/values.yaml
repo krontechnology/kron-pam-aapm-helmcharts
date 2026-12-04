@@ -8,7 +8,7 @@ image:
   repository: krontechnology/aapm-sidecar-injector
   pullPolicy: IfNotPresent
   # Overrides the image tag whose default is the chart appVersion.
-  tag: "1.2.2"
+  tag: "1.3.0"
 
 sidecarImage:
   repository: krontechnology/aapm-client
@@ -54,6 +54,30 @@ aapmConnection:
 # Account definitions are configured per target namespace via aapm-client-secret.
 aapmClient:
   pollIntervalMs: 30000
+
+# Webhook registration behavior (Vault-style safe defaults).
+#
+# failurePolicy:
+#   "Ignore" (default) — if the injector is unreachable when a pod is
+#     created, the API server skips the webhook and the pod is created
+#     without the sidecar. Cluster-wide pod creation is never blocked by
+#     an injector outage. App-side readiness/liveness catches the
+#     missing credentials and fails the deploy, matching Vault Agent
+#     Injector behavior.
+#   "Fail" — strict. Any webhook outage blocks pod CREATE cluster-wide.
+#     Only use if your operations model prefers hard-fail over
+#     best-effort injection.
+#
+# namespaceOptInLabel:
+#   "" (default) — cluster-wide. Pod annotation
+#     `aapm-sidecar-injector.kron.com/inject=true` is the sole opt-in
+#     signal. Operators do not label namespaces at all.
+#   "aapm-injection=enabled" — restrict injection to namespaces carrying
+#     this label. Typically combined with failurePolicy: "Fail" for
+#     platform teams that require two-level opt-in.
+webhook:
+  failurePolicy: "Ignore"
+  namespaceOptInLabel: ""
 
 podAnnotations: {}
 
