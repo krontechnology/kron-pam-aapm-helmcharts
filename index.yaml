@@ -1,0 +1,456 @@
+apiVersion: v1
+entries:
+  aapm-service:
+  - apiVersion: v2
+    appVersion: 1.2.3
+    created: "2026-12-05T18:29:35.179755+03:00"
+    description: Aapm Service Helm Chart for Kubernetes
+    digest: cd55730bc2156cee5d9b41a641609a2a1529ccfdfa2b69a27c96f14e250f1d17
+    name: aapm-service
+    type: application
+    urls:
+    - https://krontechnology.github.io/kron-pam-aapm-helmcharts/docs/aapm-service-1.2.9.tgz
+    version: 1.2.9
+  - apiVersion: v2
+    appVersion: 1.2.2
+    created: "2026-12-05T18:29:35.178366+03:00"
+    description: Aapm Service Helm Chart for Kubernetes
+    digest: 4b6eef6e2b677641661ff84faa9f36f89f1b1ea81a978ebd3bdfa1b7f80da5fd
+    name: aapm-service
+    type: application
+    urls:
+    - https://krontechnology.github.io/kron-pam-aapm-helmcharts/docs/aapm-service-1.2.8.tgz
+    version: 1.2.8
+  kron-aapm:
+  - apiVersion: v2
+    appVersion: 1.4.4
+    created: "2026-12-05T18:29:35.174155+03:00"
+    dependencies:
+    - condition: kron-aapm-agent.enabled
+      name: kron-aapm-agent
+      repository: https://krontechnology.github.io/kron-pam-aapm-helmcharts/
+      version: 1.4.3
+    - condition: kron-aapm-sidecar.enabled
+      name: kron-aapm-sidecar
+      repository: https://krontechnology.github.io/kron-pam-aapm-helmcharts/
+      version: 1.3.0
+    - condition: aapm-service.enabled
+      name: aapm-service
+      repository: https://krontechnology.github.io/kron-pam-aapm-helmcharts/
+      version: 1.2.9
+    description: Umbrella chart to install Kron AAPM Agent and Sidecar together from
+      a single values.yaml
+    digest: a674241f93b08377280e2b08fcc984682794c96659fb41a2e0105123364441b4
+    name: kron-aapm
+    type: application
+    urls:
+    - https://krontechnology.github.io/kron-pam-aapm-helmcharts/kron-aapm-1.4.4.tgz
+    version: 1.4.4
+  - apiVersion: v2
+    appVersion: 1.4.4
+    created: "2026-12-05T18:29:35.196263+03:00"
+    dependencies:
+    - condition: kron-aapm-agent.enabled
+      name: kron-aapm-agent
+      repository: https://krontechnology.github.io/kron-pam-aapm-helmcharts/
+      version: 1.4.3
+    - condition: kron-aapm-sidecar.enabled
+      name: kron-aapm-sidecar
+      repository: https://krontechnology.github.io/kron-pam-aapm-helmcharts/
+      version: 1.3.0
+    - condition: aapm-service.enabled
+      name: aapm-service
+      repository: https://krontechnology.github.io/kron-pam-aapm-helmcharts/
+      version: 1.2.9
+    description: Umbrella chart to install Kron AAPM Agent and Sidecar together from
+      a single values.yaml
+    digest: c1a8508967413651b12c7e06ac23a1a38c8aa44d8aa7089358b5dd4bbaee3217
+    name: kron-aapm
+    type: application
+    urls:
+    - https://krontechnology.github.io/kron-pam-aapm-helmcharts/docs/kron-aapm-1.4.4.tgz
+    version: 1.4.4
+  - apiVersion: v2
+    appVersion: 1.4.3
+    created: "2026-12-05T18:29:35.194788+03:00"
+    dependencies:
+    - condition: kron-aapm-agent.enabled
+      name: kron-aapm-agent
+      repository: https://krontechnology.github.io/kron-pam-aapm-helmcharts/
+      version: 1.4.3
+    - condition: kron-aapm-sidecar.enabled
+      name: kron-aapm-sidecar
+      repository: https://krontechnology.github.io/kron-pam-aapm-helmcharts/
+      version: 1.2.9
+    - condition: aapm-service.enabled
+      name: aapm-service
+      repository: https://krontechnology.github.io/kron-pam-aapm-helmcharts/
+      version: 1.2.9
+    description: Umbrella chart to install Kron AAPM Agent and Sidecar together from
+      a single values.yaml
+    digest: 24f235383fd0dd65fd95cf79fa4972cc2ce631147f6ecc5ed04d9378d211b384
+    name: kron-aapm
+    type: application
+    urls:
+    - https://krontechnology.github.io/kron-pam-aapm-helmcharts/docs/kron-aapm-1.4.3.tgz
+    version: 1.4.3
+  - apiVersion: v2
+    appVersion: 1.4.2
+    created: "2026-12-05T18:29:35.192516+03:00"
+    dependencies:
+    - condition: kron-aapm-agent.enabled
+      name: kron-aapm-agent
+      repository: https://krontechnology.github.io/kron-pam-aapm-helmcharts/
+      version: 1.4.2
+    - condition: kron-aapm-sidecar.enabled
+      name: kron-aapm-sidecar
+      repository: https://krontechnology.github.io/kron-pam-aapm-helmcharts/
+      version: 1.2.8
+    - condition: aapm-service.enabled
+      name: aapm-service
+      repository: https://krontechnology.github.io/kron-pam-aapm-helmcharts/
+      version: 1.2.9
+    description: Umbrella chart to install Kron AAPM Agent and Sidecar together from
+      a single values.yaml
+    digest: 4ebf3e8e4157b303bdbb196f1d722042f2f996fd4e78cec93b331ef87de67baa
+    name: kron-aapm
+    type: application
+    urls:
+    - https://krontechnology.github.io/kron-pam-aapm-helmcharts/docs/kron-aapm-1.4.2.tgz
+    version: 1.4.2
+  - apiVersion: v2
+    appVersion: 1.4.1
+    created: "2026-12-05T18:29:35.190263+03:00"
+    dependencies:
+    - condition: kron-aapm-agent.enabled
+      name: kron-aapm-agent
+      repository: https://krontechnology.github.io/kron-pam-aapm-helmcharts/
+      version: 1.4.1
+    - condition: kron-aapm-sidecar.enabled
+      name: kron-aapm-sidecar
+      repository: https://krontechnology.github.io/kron-pam-aapm-helmcharts/
+      version: 1.2.8
+    - condition: aapm-service.enabled
+      name: aapm-service
+      repository: https://krontechnology.github.io/kron-pam-aapm-helmcharts/
+      version: 1.2.9
+    description: Umbrella chart to install Kron AAPM Agent and Sidecar together from
+      a single values.yaml
+    digest: df74773c00d7982dac81548e7361592d9ebe582717e989166ce6339a1b0504f5
+    name: kron-aapm
+    type: application
+    urls:
+    - https://krontechnology.github.io/kron-pam-aapm-helmcharts/docs/kron-aapm-1.4.1.tgz
+    version: 1.4.1
+  - apiVersion: v2
+    appVersion: 1.4.0
+    created: "2026-12-05T18:29:35.18903+03:00"
+    dependencies:
+    - condition: kron-aapm-agent.enabled
+      name: kron-aapm-agent
+      repository: https://krontechnology.github.io/kron-pam-aapm-helmcharts/
+      version: 1.4.0
+    - condition: kron-aapm-sidecar.enabled
+      name: kron-aapm-sidecar
+      repository: https://krontechnology.github.io/kron-pam-aapm-helmcharts/
+      version: 1.2.8
+    - condition: aapm-service.enabled
+      name: aapm-service
+      repository: https://krontechnology.github.io/kron-pam-aapm-helmcharts/
+      version: 1.2.9
+    description: Umbrella chart to install Kron AAPM Agent and Sidecar together from
+      a single values.yaml
+    digest: e5807720ff20c8e6191662ce4cac5e9baa800df751b505d62c90d34d39b0c413
+    name: kron-aapm
+    type: application
+    urls:
+    - https://krontechnology.github.io/kron-pam-aapm-helmcharts/docs/kron-aapm-1.4.0.tgz
+    version: 1.4.0
+  - apiVersion: v2
+    appVersion: 1.3.0
+    created: "2026-12-05T18:29:35.187912+03:00"
+    dependencies:
+    - condition: kron-aapm-agent.enabled
+      name: kron-aapm-agent
+      repository: https://krontechnology.github.io/kron-pam-aapm-helmcharts/
+      version: 1.3.1
+    - condition: kron-aapm-sidecar.enabled
+      name: kron-aapm-sidecar
+      repository: https://krontechnology.github.io/kron-pam-aapm-helmcharts/
+      version: 1.2.8
+    - condition: aapm-service.enabled
+      name: aapm-service
+      repository: https://krontechnology.github.io/kron-pam-aapm-helmcharts/
+      version: 1.2.9
+    description: Umbrella chart to install Kron AAPM Agent and Sidecar together from
+      a single values.yaml
+    digest: 67fc332366a3cd1279fd21714276dc07187038105cbc9783de84104917e8a615
+    name: kron-aapm
+    type: application
+    urls:
+    - https://krontechnology.github.io/kron-pam-aapm-helmcharts/docs/kron-aapm-1.3.0.tgz
+    version: 1.3.0
+  - apiVersion: v2
+    appVersion: 1.2.1
+    created: "2026-12-05T18:29:35.1866+03:00"
+    dependencies:
+    - condition: kron-aapm-agent.enabled
+      name: kron-aapm-agent
+      repository: https://krontechnology.github.io/kron-pam-aapm-helmcharts/
+      version: 1.3.0
+    - condition: kron-aapm-sidecar.enabled
+      name: kron-aapm-sidecar
+      repository: https://krontechnology.github.io/kron-pam-aapm-helmcharts/
+      version: 1.2.8
+    - condition: aapm-service.enabled
+      name: aapm-service
+      repository: https://krontechnology.github.io/kron-pam-aapm-helmcharts/
+      version: 1.2.9
+    description: Umbrella chart to install Kron AAPM Agent and Sidecar together from
+      a single values.yaml
+    digest: 35a70d16ce6a72b719652addf4851e4fd463e8d9cd5491f969ab0b5b90319813
+    name: kron-aapm
+    type: application
+    urls:
+    - https://krontechnology.github.io/kron-pam-aapm-helmcharts/docs/kron-aapm-1.2.1.tgz
+    version: 1.2.1
+  - apiVersion: v2
+    appVersion: 1.2.0
+    created: "2026-12-05T18:29:35.18399+03:00"
+    dependencies:
+    - condition: kron-aapm-agent.enabled
+      name: kron-aapm-agent
+      repository: https://krontechnology.github.io/kron-pam-aapm-helmcharts/
+      version: 1.3.0
+    - condition: kron-aapm-sidecar.enabled
+      name: kron-aapm-sidecar
+      repository: https://krontechnology.github.io/kron-pam-aapm-helmcharts/
+      version: 1.2.8
+    - condition: aapm-service.enabled
+      name: aapm-service
+      repository: https://krontechnology.github.io/kron-pam-aapm-helmcharts/
+      version: 1.2.9
+    description: Umbrella chart to install Kron AAPM Agent and Sidecar together from
+      a single values.yaml
+    digest: 5b8da7d08be73732d5dfb294a90619fcb9620f25c4c980575945574012f8431e
+    name: kron-aapm
+    type: application
+    urls:
+    - https://krontechnology.github.io/kron-pam-aapm-helmcharts/docs/kron-aapm-1.2.0.tgz
+    version: 1.2.0
+  - apiVersion: v2
+    appVersion: 1.1.1
+    created: "2026-12-05T18:29:35.182605+03:00"
+    dependencies:
+    - condition: kron-aapm-agent.enabled
+      name: kron-aapm-agent
+      repository: https://krontechnology.github.io/kron-pam-aapm-helmcharts/
+      version: 1.3.0
+    - condition: kron-aapm-sidecar.enabled
+      name: kron-aapm-sidecar
+      repository: https://krontechnology.github.io/kron-pam-aapm-helmcharts/
+      version: 1.2.8
+    - condition: aapm-service.enabled
+      name: aapm-service
+      repository: https://krontechnology.github.io/kron-pam-aapm-helmcharts/
+      version: 1.2.9
+    description: Umbrella chart to install Kron AAPM Agent and Sidecar together from
+      a single values.yaml
+    digest: 11263ae6a9693d26bdcf3d76f4ecc8c5d99ff878e8429ec60f4114255a86e4e2
+    name: kron-aapm
+    type: application
+    urls:
+    - https://krontechnology.github.io/kron-pam-aapm-helmcharts/docs/kron-aapm-1.1.1.tgz
+    version: 1.1.1
+  - apiVersion: v2
+    appVersion: 1.1.0
+    created: "2026-12-05T18:29:35.181651+03:00"
+    dependencies:
+    - condition: kron-aapm-agent.enabled
+      name: kron-aapm-agent
+      repository: https://krontechnology.github.io/kron-pam-aapm-helmcharts/
+      version: 1.3.0
+    - condition: kron-aapm-sidecar.enabled
+      name: kron-aapm-sidecar
+      repository: https://krontechnology.github.io/kron-pam-aapm-helmcharts/
+      version: 1.2.8
+    - condition: aapm-service.enabled
+      name: aapm-service
+      repository: https://krontechnology.github.io/kron-pam-aapm-helmcharts/
+      version: 1.2.9
+    description: Umbrella chart to install Kron AAPM Agent and Sidecar together from
+      a single values.yaml
+    digest: 74de660f509683dbd840bddf4efe3c06e1c8d933b3b063a50c081ffcc7508329
+    name: kron-aapm
+    type: application
+    urls:
+    - https://krontechnology.github.io/kron-pam-aapm-helmcharts/docs/kron-aapm-1.1.0.tgz
+    version: 1.1.0
+  - apiVersion: v2
+    appVersion: 1.0.1
+    created: "2026-12-05T18:29:35.180672+03:00"
+    dependencies:
+    - condition: kron-aapm-agent.enabled
+      name: kron-aapm-agent
+      repository: https://krontechnology.github.io/kron-pam-aapm-helmcharts/
+      version: 1.3.0
+    - condition: kron-aapm-sidecar.enabled
+      name: kron-aapm-sidecar
+      repository: https://krontechnology.github.io/kron-pam-aapm-helmcharts/
+      version: 1.2.8
+    description: Umbrella chart to install Kron AAPM Agent and Sidecar together from
+      a single values.yaml
+    digest: c172881ce4c91e1d00d8dc9f9f6ee20166218eb7810befc697e9911bf41a1829
+    name: kron-aapm
+    type: application
+    urls:
+    - https://krontechnology.github.io/kron-pam-aapm-helmcharts/docs/kron-aapm-1.0.1.tgz
+    version: 1.0.1
+  kron-aapm-agent:
+  - apiVersion: v2
+    appVersion: 1.8.5
+    created: "2026-12-05T18:29:35.199334+03:00"
+    description: Kron Aapm Agent for Kubernetes
+    digest: 7cdbbc660354a40130f87e1ac9a30de5d66c10d231ee43e19a1af41627e46277
+    name: kron-aapm-agent
+    type: application
+    urls:
+    - https://krontechnology.github.io/kron-pam-aapm-helmcharts/docs/kron-aapm-agent-1.4.3.tgz
+    version: 1.4.3
+  - apiVersion: v2
+    appVersion: 1.8.5
+    created: "2026-12-05T18:29:35.198854+03:00"
+    description: Kron Aapm Agent for Kubernetes
+    digest: e6ef17387aa509e290bef398b4c4284f7134a6c3bfead53b88d124a91e7143bf
+    name: kron-aapm-agent
+    type: application
+    urls:
+    - https://krontechnology.github.io/kron-pam-aapm-helmcharts/docs/kron-aapm-agent-1.4.2.tgz
+    version: 1.4.2
+  - apiVersion: v2
+    appVersion: 1.8.5
+    created: "2026-12-05T18:29:35.198435+03:00"
+    description: Kron Aapm Agent for Kubernetes
+    digest: 5e3928a099cc5ef972fbc589457b97efc58ab40a670f176b1d08481df16d1542
+    name: kron-aapm-agent
+    type: application
+    urls:
+    - https://krontechnology.github.io/kron-pam-aapm-helmcharts/docs/kron-aapm-agent-1.4.1.tgz
+    version: 1.4.1
+  - apiVersion: v2
+    appVersion: 1.8.5-patch1
+    created: "2026-12-05T18:29:35.198055+03:00"
+    description: Kron Aapm Agent for Kubernetes
+    digest: 45d4b80c4a96b0303e8d14b51801dac2f931f1fb9f7293a5d788c51d9cd2efbc
+    name: kron-aapm-agent
+    type: application
+    urls:
+    - https://krontechnology.github.io/kron-pam-aapm-helmcharts/docs/kron-aapm-agent-1.4.0.tgz
+    version: 1.4.0
+  - apiVersion: v2
+    appVersion: 1.8.5
+    created: "2026-12-05T18:29:35.197684+03:00"
+    description: Kron Aapm Agent for Kubernetes
+    digest: 2787cf4a45f5ae0461a5c196d310fac81a6c1b355d69234890d71cf05a9ddf9b
+    name: kron-aapm-agent
+    type: application
+    urls:
+    - https://krontechnology.github.io/kron-pam-aapm-helmcharts/docs/kron-aapm-agent-1.3.1.tgz
+    version: 1.3.1
+  - apiVersion: v2
+    appVersion: 1.8.5
+    created: "2026-12-05T18:29:35.197325+03:00"
+    description: Kron Aapm Agent for Kubernetes
+    digest: 5a2eaf938c7b433de6ee07085a47c32072f8c4c0e247879b52c2968453db1b05
+    name: kron-aapm-agent
+    type: application
+    urls:
+    - https://krontechnology.github.io/kron-pam-aapm-helmcharts/docs/kron-aapm-agent-1.3.0.tgz
+    version: 1.3.0
+  - apiVersion: v2
+    appVersion: 1.8.5
+    created: "2026-12-05T18:29:35.196961+03:00"
+    description: Kron Aapm Agent for Kubernetes
+    digest: 9085900aa94b9c7d4fb8040e2b3834fe7ac6ddc68c8f510e87b55a3a88ebf113
+    name: kron-aapm-agent
+    type: application
+    urls:
+    - https://krontechnology.github.io/kron-pam-aapm-helmcharts/docs/kron-aapm-agent-1.2.9.tgz
+    version: 1.2.9
+  - apiVersion: v2
+    appVersion: 1.8.5
+    created: "2026-12-05T18:29:35.196651+03:00"
+    description: Kron Aapm Agent for Kubernetes
+    digest: b21bd067243091aa84a9cbe7f2481aef2cd3552ad23580bf984593e1e0276b98
+    name: kron-aapm-agent
+    type: application
+    urls:
+    - https://krontechnology.github.io/kron-pam-aapm-helmcharts/docs/kron-aapm-agent-1.2.8.tgz
+    version: 1.2.8
+  kron-aapm-client-lib:
+  - apiVersion: v2
+    appVersion: 1.3.0
+    created: "2026-12-05T18:29:35.2+03:00"
+    description: 'Library chart that encodes the Kron AAPM sidecar-injector contract
+      (Secret name/key, pod annotation keys, app env var names) for consuming application
+      charts. The app chart only declares which PAM accounts it needs; this library
+      renders the aapm-client-secret, the injector pod annotations, and the app container
+      env vars. '
+    digest: b51dc9a3e97ad30cdeec3ef06174532185fe5165af2598c1f360da7fb876491c
+    name: kron-aapm-client-lib
+    type: library
+    urls:
+    - https://krontechnology.github.io/kron-pam-aapm-helmcharts/docs/kron-aapm-client-lib-1.0.0.tgz
+    version: 1.0.0
+  kron-aapm-sidecar:
+  - apiVersion: v2
+    appVersion: 1.3.0
+    created: "2026-12-05T18:29:35.203525+03:00"
+    description: Kron Aapm sidecar for Kubernetes
+    digest: 5d8955fe528af84efbe321fa073e5d72d6754d8a99eefd9a90a2afec4dbf257b
+    name: kron-aapm-sidecar
+    type: application
+    urls:
+    - https://krontechnology.github.io/kron-pam-aapm-helmcharts/docs/kron-aapm-sidecar-1.3.0.tgz
+    version: 1.3.0
+  - apiVersion: v2
+    appVersion: 1.2.6
+    created: "2026-12-05T18:29:35.203086+03:00"
+    description: Kron Aapm sidecar for Kubernetes
+    digest: 8adba2cc8a064c74140ec76e205f2a2144e035c7d4a1d78d8ded5e9dfa2bc5ed
+    name: kron-aapm-sidecar
+    type: application
+    urls:
+    - https://krontechnology.github.io/kron-pam-aapm-helmcharts/docs/kron-aapm-sidecar-1.2.9.tgz
+    version: 1.2.9
+  - apiVersion: v2
+    appVersion: 1.2.4
+    created: "2026-12-05T18:29:35.202657+03:00"
+    description: Kron Aapm sidecar for Kubernetes
+    digest: e50ecb844c99ab6a14f70f9bd948be4e9ac87f54702fecac68faa0ef2e206c13
+    name: kron-aapm-sidecar
+    type: application
+    urls:
+    - https://krontechnology.github.io/kron-pam-aapm-helmcharts/docs/kron-aapm-sidecar-1.2.8.tgz
+    version: 1.2.8
+  - apiVersion: v2
+    appVersion: 1.2.3
+    created: "2026-12-05T18:29:35.202239+03:00"
+    description: Kron Aapm sidecar for Kubernetes
+    digest: aca4739a979125740bf09c86b8818f5794e0c68c211a337abab2c68ce2302294
+    name: kron-aapm-sidecar
+    type: application
+    urls:
+    - https://krontechnology.github.io/kron-pam-aapm-helmcharts/docs/kron-aapm-sidecar-1.2.7.tgz
+    version: 1.2.7
+  - apiVersion: v2
+    appVersion: 1.2.2
+    created: "2026-12-05T18:29:35.201549+03:00"
+    description: Kron Aapm sidecar for Kubernetes
+    digest: 57f8e66b1178ae7b46918872b138f6861ba303703060c4477f178abceed00703
+    name: kron-aapm-sidecar
+    type: application
+    urls:
+    - https://krontechnology.github.io/kron-pam-aapm-helmcharts/docs/kron-aapm-sidecar-1.2.6.tgz
+    version: 1.2.6
+generated: "2026-12-05T18:29:35.170914+03:00"
